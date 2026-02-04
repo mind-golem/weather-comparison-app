@@ -53,14 +53,31 @@ export const getSolarTermInfo = (date = new Date()) => {
     for (let i = 0; i < sortedTerms.length; i++) {
         if (sortedTerms[i].dateObj > todayOnly) {
             next = sortedTerms[i];
-            prev = sortedTerms[i - 1] || { ...sortedTerms[sortedTerms.length - 1], dateObj: new Date(currentYear - 1, 11, 21) };
+
+            // 만약 오늘이 절기(todayTerm != null)라면, 
+            // '이전 절기'는 sortedTerms에서 '오늘'의 인덱스보다 하나 앞선 녀석이어야 합니다.
+            // todayTerm이 없다면, next의 바로 앞 녀석이 '가장 최근에 지난 절기'입니다.
+            if (todayTerm) {
+                // 오늘이 절기(예: 입춘)면, prev는 입춘의 바로 전 절기(대한)여야 함.
+                // i는 next(우수)의 인덱스이므로, 입춘은 i-1임. 따라서 prev는 i-2가 되어야 함.
+                // 인덱스가 음수가 될 경우 배열 끝으로 순환 처리
+                const prevIndex = i - 2;
+                prev = sortedTerms[prevIndex] || sortedTerms[sortedTerms.length + prevIndex];
+            } else {
+                prev = sortedTerms[i - 1] || sortedTerms[sortedTerms.length - 1];
+            }
             break;
         }
     }
 
     if (!next) {
         next = { ...sortedTerms[0], dateObj: new Date(currentYear + 1, 0, 5) };
-        prev = sortedTerms[sortedTerms.length - 1];
+        if (todayTerm) {
+            // 오늘이 절기라면 prev는 마지막에서 두번째
+            prev = sortedTerms[sortedTerms.length - 2];
+        } else {
+            prev = sortedTerms[sortedTerms.length - 1];
+        }
     }
 
     const getDiffDays = (d1, d2) => {
