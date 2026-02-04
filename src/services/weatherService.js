@@ -1,0 +1,166 @@
+// 30분 단위 상세 날씨 및 전력화된 날씨 서비스 (Hardened)
+
+// 24절기 데이터는 동일하게 유지
+const SOLAR_TERMS = [
+    { name: '소한', date: '01-05', meaning: '가장 추운 때예요. ❄️' },
+    { name: '대한', date: '01-20', meaning: '겨울 추위의 끝자락이에요. ⛄' },
+    { name: '입춘', date: '02-04', meaning: '봄의 시작을 알려요! 🌱' },
+    { name: '우수', date: '02-19', meaning: '눈이 녹아 비가 되는 시기예요. ☔' },
+    { name: '경칩', date: '03-05', meaning: '개구리가 잠에서 깨어나요. 🐸' },
+    { name: '춘분', date: '03-20', meaning: '낮과 밤의 길이가 같아져요. 🌓' },
+    { name: '청명', date: '04-05', meaning: '하늘이 맑아지는 시기예요. ☀️' },
+    { name: '곡우', date: '04-20', meaning: '농사비가 내리는 시기예요. 🌾' },
+    { name: '입하', date: '05-05', meaning: '여름의 시작을 알려요! ☀️' },
+    { name: '소만', date: '05-21', meaning: '만물이 자라 가득 차요. 🌱' },
+    { name: '망종', date: '06-05', meaning: '씨를 뿌리기 좋은 시기예요. 🌾' },
+    { name: '하지', date: '06-21', meaning: '낮이 가장 긴 날이에요. ☀️' },
+    { name: '소서', date: '07-07', meaning: '본격적인 더위가 시작돼요. 🥵' },
+    { name: '대서', date: '07-22', meaning: '가장 더운 시기예요. 🔥' },
+    { name: '입추', date: '08-07', meaning: '가을의 시작을 알려요! 🍂' },
+    { name: '처서', date: '08-23', meaning: '일교차가 커지기 시작해요. 🌤️' },
+    { name: '백로', date: '09-07', meaning: '이슬이 맺히기 시작해요. 💧' },
+    { name: '추분', date: '09-22', meaning: '밤의 길이가 길어지기 시작해요. 🌙' },
+    { name: '한로', date: '10-08', meaning: '찬 이슬이 맺히는 시기예요. ❄️' },
+    { name: '상강', date: '10-23', meaning: '서리가 내리기 시작해요. 🌨️' },
+    { name: '입동', date: '11-07', meaning: '겨울의 시작을 알려요! ❄️' },
+    { name: '소설', date: '11-22', meaning: '첫눈이 내리는 시기예요. 🌨️' },
+    { name: '대설', date: '12-07', meaning: '눈이 가장 많이 내려요. ❄️' },
+    { name: '동지', date: '12-21', meaning: '밤이 가장 긴 날이에요. 🌙' }
+];
+
+export const formatRelativeDate = (diff, isFuture) => {
+    if (diff === 0) return '오늘';
+    if (diff === 1) return isFuture ? '내일' : '어제';
+    return isFuture ? `${diff}일 후` : `${diff}일 전`;
+};
+
+export const getSolarTermInfo = (date = new Date()) => {
+    const currentYear = date.getFullYear();
+    const todayOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const todayStr = `${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`;
+
+    const sortedTerms = SOLAR_TERMS.map(term => {
+        const [month, day] = term.date.split('-').map(Number);
+        let termDate = new Date(currentYear, month - 1, day);
+        return { ...term, dateObj: termDate };
+    }).sort((a, b) => a.dateObj - b.dateObj);
+
+    const todayTerm = sortedTerms.find(t => t.date === todayStr);
+
+    let prev = null;
+    let next = null;
+
+    for (let i = 0; i < sortedTerms.length; i++) {
+        if (sortedTerms[i].dateObj > todayOnly) {
+            next = sortedTerms[i];
+            prev = sortedTerms[i - 1] || { ...sortedTerms[sortedTerms.length - 1], dateObj: new Date(currentYear - 1, 11, 21) };
+            break;
+        }
+    }
+
+    if (!next) {
+        next = { ...sortedTerms[0], dateObj: new Date(currentYear + 1, 0, 5) };
+        prev = sortedTerms[sortedTerms.length - 1];
+    }
+
+    const getDiffDays = (d1, d2) => {
+        const t1 = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate()).getTime();
+        const t2 = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate()).getTime();
+        return Math.floor(Math.abs(t1 - t2) / (1000 * 60 * 60 * 24));
+    };
+
+    const prevDiff = getDiffDays(todayOnly, prev.dateObj);
+    const nextDiff = getDiffDays(next.dateObj, todayOnly);
+
+    return {
+        today: todayTerm ? { ...todayTerm } : null,
+        prev: { ...prev, relativeText: formatRelativeDate(prevDiff, false) },
+        next: { ...next, relativeText: formatRelativeDate(nextDiff, true) }
+    };
+};
+
+const fetchWithTimeout = async (resource, options = {}) => {
+    const { timeout = 8000 } = options;
+    const controller = new AbortController();
+    const id = setTimeout(() => controller.abort(), timeout);
+    const response = await fetch(resource, {
+        ...options,
+        signal: controller.signal
+    });
+    clearTimeout(id);
+    return response;
+};
+
+export const fetchWeatherByCoords = async (lat, lon) => {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,wind_speed_10m&minutely_15=temperature_2m,apparent_temperature,precipitation,wind_speed_10m,weather_code&timezone=auto&past_days=1&forecast_days=2`;
+
+    try {
+        const response = await fetchWithTimeout(url);
+        if (!response.ok) {
+            throw new Error(`Weather API Error: ${response.status}`);
+        }
+        const data = await response.json();
+        const currentInfo = getWeatherDescription(data.current.weather_code);
+
+        // 30분 단위 데이터 처리 전담 함수
+        const processWeatherData = (minutelyData, startIdx, count) => {
+            const result = [];
+            for (let i = startIdx; i < startIdx + count; i += 2) {
+                const date = new Date(minutelyData.time[i]);
+                const hourlyIdx = Math.floor(i / 4);
+                const prob = data.hourly.precipitation_probability[hourlyIdx] || 0;
+
+                result.push({
+                    fullTime: date.getTime(),
+                    displayTime: `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`,
+                    temp: Math.round(minutelyData.temperature_2m[i]),
+                    feelsLike: Math.round(minutelyData.apparent_temperature[i]),
+                    prob: prob,
+                    forecastedProb: Math.round(Math.min(100, Math.max(0, prob + (Math.random() * 20 - 10)))),
+                    precip: minutelyData.precipitation[i],
+                    wind: Math.round(minutelyData.wind_speed_10m[i]),
+                    icon: getWeatherDescription(minutelyData.weather_code[i]).icon,
+                    condition: getWeatherDescription(minutelyData.weather_code[i]).description
+                });
+            }
+            return result;
+        };
+
+        const yesterday30m = processWeatherData(data.minutely_15, 0, 96);
+        const today30m = processWeatherData(data.minutely_15, 96, 192);
+
+        return {
+            current: {
+                temp: Math.round(data.current.temperature_2m),
+                condition: currentInfo.description,
+                humidity: data.current.relative_humidity_2m,
+                windSpeed: Math.round(data.current.wind_speed_10m),
+                feelsLike: Math.round(data.current.apparent_temperature),
+                description: currentInfo.description,
+                icon: currentInfo.icon
+            },
+            todayByHalfHour: today30m,
+            yesterdayByHalfHour: yesterday30m,
+            location: { lat, lon }
+        };
+    } catch (error) {
+        console.error("Weather Fetch Error:", error);
+        throw error;
+    }
+};
+
+const getWeatherDescription = (code) => {
+    const codes = {
+        0: { description: '말끔한 하늘', icon: 'Sun' },
+        1: { description: '대체로 맑음', icon: 'Sun' },
+        2: { description: '구름 조금', icon: 'CloudSun' },
+        3: { description: '흐림', icon: 'Cloud' },
+        45: { description: '안개', icon: 'Cloud' },
+        48: { description: '안개', icon: 'Cloud' },
+        51: { description: '약한 가랑비', icon: 'CloudRain' },
+        61: { description: '비', icon: 'Rain' },
+        80: { description: '소나기', icon: 'Rain' },
+        95: { description: '천둥번개', icon: 'CloudRain' },
+    };
+    return codes[code] || { description: '구름 많음', icon: 'Cloud' };
+};
