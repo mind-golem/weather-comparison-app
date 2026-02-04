@@ -96,6 +96,14 @@ function App() {
               yesterday={weatherData.yesterdayByHalfHour}
             />
           </div>
+        ) : !loading && !weatherData ? ( // Error State
+          <div className="loading-container">
+            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>😢</div>
+            <p>{locationName}</p>
+            <button onClick={requestLocation} className="refresh-btn" style={{ marginTop: '1rem', width: 'auto', padding: '10px 20px' }}>
+              다시 시도하기
+            </button>
+          </div>
         ) : (
           <div className="loading-container">
             <div className="spinner"></div>
