@@ -146,6 +146,10 @@ export const fetchWeatherByCoords = async (lat, lon) => {
         const yesterday30m = processWeatherData(data.minutely_15, 0, 96);
         const today30m = processWeatherData(data.minutely_15, 96, 192);
 
+        // 현재 위치의 시간(시)을 API 응답 문자열에서 직접 추출 (기기 타임존 의존성 제거)
+        // 형식: "YYYY-MM-DDThh:mm" -> "hh" 추출
+        const currentLocHour = parseInt(data.current.time.split('T')[1].split(':')[0], 10);
+
         return {
             current: {
                 temp: Math.round(data.current.temperature_2m),
@@ -154,8 +158,10 @@ export const fetchWeatherByCoords = async (lat, lon) => {
                 windSpeed: Math.round(data.current.wind_speed_10m),
                 feelsLike: Math.round(data.current.apparent_temperature),
                 description: currentInfo.description,
-                icon: currentInfo.icon
+                icon: currentInfo.icon,
+                timeStr: data.current.time // 디버깅/표시용 원본 시간
             },
+            currentLocHour, // App.jsx에서 인덱스 계산용으로 사용
             todayByHalfHour: today30m,
             yesterdayByHalfHour: yesterday30m,
             location: { lat, lon }

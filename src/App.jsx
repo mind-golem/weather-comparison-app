@@ -76,9 +76,14 @@ function App() {
                 <h3>오늘의 날씨 톡!</h3>
                 <p>
                   {(() => {
-                    const hourIdx = new Date().getHours() * 2;
-                    const todayHour = weatherData.todayByHalfHour[hourIdx];
-                    const yestHour = weatherData.yesterdayByHalfHour[hourIdx];
+                    // 기기 시간이 아닌, API가 알려준 '현지 시간' 기준으로 인덱스를 잡습니다.
+                    // todayByHalfHour는 30분 간격 (00:00, 00:30, 01:00...)
+                    // 따라서 시(Hour) * 2 를 하면 해당 시간의 정각 데이터 인덱스가 나옵니다.
+                    // (현재 분이 30분 넘었는지까지 체크하면 더 좋겠지만, 간단히 정각 기준으로 비교해도 무방)
+                    const hourIdx = weatherData.currentLocHour * 2;
+
+                    const todayHour = weatherData.todayByHalfHour[hourIdx] || weatherData.todayByHalfHour[0];
+                    const yestHour = weatherData.yesterdayByHalfHour[hourIdx] || weatherData.yesterdayByHalfHour[0];
                     const diff = todayHour.feelsLike - yestHour.feelsLike;
                     return (
                       <>
