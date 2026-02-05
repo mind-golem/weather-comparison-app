@@ -84,10 +84,10 @@ function App() {
 
                     const todayHour = weatherData.todayByHalfHour[hourIdx] || weatherData.todayByHalfHour[0];
                     const yestHour = weatherData.yesterdayByHalfHour[hourIdx] || weatherData.yesterdayByHalfHour[0];
-                    const diff = todayHour.feelsLike - yestHour.feelsLike;
+                    const diff = todayHour.temp - yestHour.temp;
                     return (
                       <>
-                        오늘은 어제보다 체감 온도가 <strong>{Math.abs(diff)}° {diff > 0 ? '높아요.' : '낮아요.'}</strong><br />
+                        오늘은 어제보다 기온이 <strong>{Math.abs(diff)}° {diff > 0 ? '높아요.' : '낮아요.'}</strong><br />
                         {todayHour.prob > 50 ? '우산을 챙기는 게 좋을 것 같아요! ☔' : '맑은 하늘을 즐겨보세요! ☀️'}
                       </>
                     );

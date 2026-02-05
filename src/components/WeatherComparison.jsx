@@ -53,7 +53,6 @@ const WeatherComparison = ({ today, yesterday }) => {
 
                     const isFirst = index === 0;
                     const accuracy = checkAccuracy(yest.forecastedProb, yest.precip);
-                    const accuracy = checkAccuracy(yest.forecastedProb, yest.precip);
                     const tempDiff = item.temp - yest.temp;
 
                     return (
