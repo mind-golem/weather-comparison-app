@@ -44,7 +44,6 @@ const CurrentWeather = ({ data, locationName }) => {
                     <span className="temp-value">{temp}°</span>
                     <div className="condition-info">
                         <span className="condition-label">{description}</span>
-                        <span className="feels-label">체감 {feelsLike}°</span>
                     </div>
                 </div>
                 <div className="icon-animation-box">

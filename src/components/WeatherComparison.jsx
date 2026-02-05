@@ -53,7 +53,8 @@ const WeatherComparison = ({ today, yesterday }) => {
 
                     const isFirst = index === 0;
                     const accuracy = checkAccuracy(yest.forecastedProb, yest.precip);
-                    const feelsDiff = item.feelsLike - yest.feelsLike;
+                    const accuracy = checkAccuracy(yest.forecastedProb, yest.precip);
+                    const tempDiff = item.temp - yest.temp;
 
                     return (
                         <div key={index} className="hour-group">
@@ -72,11 +73,11 @@ const WeatherComparison = ({ today, yesterday }) => {
                                 </div>
 
                                 <div className="feels-col">
-                                    <div className="feels-val" style={{ color: feelsDiff > 0 ? '#ff8a80' : '#81c784' }}>
-                                        {feelsDiff > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                                        {Math.abs(feelsDiff)}°
+                                    <div className="feels-val" style={{ color: tempDiff > 0 ? '#ff8a80' : '#81c784' }}>
+                                        {tempDiff > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                                        {Math.abs(tempDiff)}°
                                     </div>
-                                    <div className="sub-label">체감차이</div>
+                                    <div className="sub-label">기온차이</div>
                                 </div>
 
                                 <div className="rain-col">
