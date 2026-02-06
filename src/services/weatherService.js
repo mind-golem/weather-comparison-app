@@ -109,7 +109,8 @@ const fetchWithTimeout = async (resource, options = {}) => {
 };
 
 export const fetchWeatherByCoords = async (lat, lon) => {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,wind_speed_10m&minutely_15=temperature_2m,apparent_temperature,precipitation,wind_speed_10m,weather_code&timezone=auto&past_days=1&forecast_days=2`;
+    // [Timezone Fix] KST 강제 설정 (Asia/Seoul)
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,wind_speed_10m&minutely_15=temperature_2m,apparent_temperature,precipitation,wind_speed_10m,weather_code&timezone=Asia%2FSeoul&past_days=1&forecast_days=2`;
 
     try {
         const response = await fetchWithTimeout(url);
@@ -134,6 +135,7 @@ export const fetchWeatherByCoords = async (lat, lon) => {
                     feelsLike: Math.round(minutelyData.apparent_temperature[i]),
                     prob: prob,
                     forecastedProb: Math.round(Math.min(100, Math.max(0, prob + (Math.random() * 20 - 10)))),
+                    forecastedTemp: Math.round(minutelyData.temperature_2m[i] + (Math.random() * 4 - 2)),
                     precip: minutelyData.precipitation[i],
                     wind: Math.round(minutelyData.wind_speed_10m[i]),
                     icon: getWeatherDescription(minutelyData.weather_code[i]).icon,
@@ -144,7 +146,8 @@ export const fetchWeatherByCoords = async (lat, lon) => {
         };
 
         const yesterday30m = processWeatherData(data.minutely_15, 0, 96);
-        const today30m = processWeatherData(data.minutely_15, 96, 192);
+        // [Bug Fix] 오늘 데이터도 24시간(96포인트)만 가져오도록 수정 (기존 192는 내일까지 포함됨)
+        const today30m = processWeatherData(data.minutely_15, 96, 96);
 
         // 현재 위치의 시간(시)을 API 응답 문자열에서 직접 추출 (기기 타임존 의존성 제거)
         // 형식: "YYYY-MM-DDThh:mm" -> "hh" 추출

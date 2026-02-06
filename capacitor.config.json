@@ -1,0 +1,6 @@
+{
+    "appId": "com.korea.weather",
+    "appName": "korea-weather-app",
+    "webDir": "dist",
+    "bundledWebRuntime": false
+}

@@ -94,20 +94,21 @@ const CurrentWeather = ({ data, locationName }) => {
             <style dangerouslySetInnerHTML={{
                 __html: `
         .card-container {
-          padding: 20px;
+          width: 100%;
+          padding: 1.25rem; /* 20px */
           background: rgba(255, 255, 255, 0.08);
-          border-radius: 28px;
+          border-radius: 1.75rem; /* 28px */
           border: 1px solid rgba(255, 255, 255, 0.1);
           display: flex;
           flex-direction: column;
-          gap: 16px;
-          box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+          gap: 1rem; /* 16px */
+          box-shadow: 0 0.625rem 1.875rem rgba(0,0,0,0.1);
         }
         .card-header { display: flex; justify-content: space-between; align-items: center; }
         .badge-wrapper {
           background: rgba(255, 255, 255, 0.15);
-          padding: 6px 12px;
-          border-radius: 12px;
+          padding: 0.375rem 0.75rem; /* 6px 12px */
+          border-radius: 0.75rem; /* 12px */
           display: flex;
           align-items: center;
         }
@@ -115,40 +116,40 @@ const CurrentWeather = ({ data, locationName }) => {
         .location-hint { font-size: 0.75rem; opacity: 0.4; font-weight: 500; }
 
         .main-info-wrapper { display: flex; justify-content: space-between; align-items: center; }
-        .temp-section { display: flex; align-items: flex-end; gap: 12px; }
+        .temp-section { display: flex; align-items: flex-end; gap: 0.75rem; /* 12px */ }
         .temp-value { font-size: 3.8rem; font-weight: 950; letter-spacing: -3px; line-height: 1; }
-        .condition-info { display: flex; flex-direction: column; margin-bottom: 6px; }
+        .condition-info { display: flex; flex-direction: column; margin-bottom: 0.375rem; /* 6px */ }
         .condition-label { font-size: 1.1rem; font-weight: 800; }
         .feels-label { font-size: 0.85rem; opacity: 0.5; }
         
         .icon-animation-box { animation: iconBounce 3s ease-in-out infinite; }
-        @keyframes iconBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes iconBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.5rem); } }
 
         .solar-banner {
           background: rgba(0, 0, 0, 0.2);
-          border-radius: 20px;
-          padding: 14px;
+          border-radius: 1.25rem; /* 20px */
+          padding: 0.875rem; /* 14px */
           display: flex;
           align-items: stretch;
-          gap: 10px;
+          gap: 0.625rem; /* 10px */
         }
         .term-block { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-        .term-meta { display: flex; align-items: baseline; gap: 5px; margin-bottom: 4px; }
+        .term-meta { display: flex; align-items: baseline; gap: 0.3125rem; /* 5px */ margin-bottom: 0.25rem; /* 4px */ }
         .term-title { font-size: 0.9rem; font-weight: 800; color: #4facfe; }
         .term-relative { font-size: 0.65rem; opacity: 0.5; font-weight: 600; }
         .term-desc { font-size: 0.75rem; opacity: 0.8; margin: 0; line-height: 1.3; }
         
-        .active-today { background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 6px; }
+        .active-today { background: rgba(255, 255, 255, 0.05); border-radius: 0.625rem; /* 10px */ padding: 0.375rem; /* 6px */ }
         .term-title-main { font-size: 0.9rem; font-weight: 800; color: #FFD700; }
         .term-desc-main { font-size: 0.75rem; font-weight: 700; color: white; margin: 0; line-height: 1.3; }
 
-        .divider-line { width: 1px; background: rgba(255, 255, 255, 0.1); margin: 6px 2px; }
+        .divider-line { width: 1px; background: rgba(255, 255, 255, 0.1); margin: 0.375rem 0.125rem; /* 6px 2px */ }
         
-        .card-footer { display: flex; gap: 16px; }
+        .card-footer { display: flex; gap: 1rem; /* 16px */ }
         .footer-item { display: flex; align-items: center; font-size: 0.8rem; font-weight: 600; opacity: 0.6; }
 
         @media (max-width: 400px) {
-          .solar-banner { gap: 6px; padding: 10px; }
+          .solar-banner { gap: 0.375rem; /* 6px */ padding: 0.625rem; /* 10px */ }
           .term-title, .term-title-main { font-size: 0.8rem; }
           .term-desc, .term-desc-main { font-size: 0.7rem; }
         }
