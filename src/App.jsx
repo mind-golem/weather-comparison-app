@@ -37,7 +37,7 @@ function App() {
     if (!hasDataRef.current) setLoading(true);
 
     try {
-      console.log(`fetching weather for ${lat}, ${lon}`);
+      // console.log(`fetching weather for ${lat}, ${lon}`);
       const data = await fetchWeatherByCoords(lat, lon);
 
       // [긴급 수정] API 데이터 무결성 검사
@@ -55,18 +55,18 @@ function App() {
       // 캐시 저장
       localStorage.setItem(CACHE_KEY, JSON.stringify(data));
       localStorage.setItem(LOCATION_KEY, newLocationName);
-      console.log("🔄 백그라운드 업데이트 완료");
+      // console.log("🔄 백그라운드 업데이트 완료");
     } catch (err) {
       console.error("Weather Update Failed:", err);
 
       // 에러 발생 시: 기존 데이터(캐시/Ref)가 있다면 유지, 없다면 에러 처리
       if (hasDataRef.current) {
-        console.log("데이터 갱신 실패, 캐시 데이터 유지");
+        // console.log("데이터 갱신 실패, 캐시 데이터 유지");
         setLoading(false);
       } else {
         // 캐시도 없고 호출도 실패한 경우 -> 서울 기준 폴백 시도
         if (nameOverride !== '서울 (위치 정보 없음)' && nameOverride !== '서울') {
-          console.log("데이터 갱신 실패, 서울 기준으로 폴백 시도");
+          // console.log("데이터 갱신 실패, 서울 기준으로 폴백 시도");
           getWeatherData(37.5665, 126.9780, '서울 (위치 정보 없음)');
         } else {
           setLoading(false);
@@ -83,7 +83,7 @@ function App() {
     try {
       // 1. 권한 상태 확인
       const permissionStatus = await Geolocation.checkPermissions();
-      console.log('Permission status:', permissionStatus);
+      // console.log('Permission status:', permissionStatus);
 
       // 2. 권한이 없거나 prompt 상태라면 권한 요청
       if (permissionStatus.location === 'prompt' || permissionStatus.location === 'prompt-with-rationale') {
@@ -102,7 +102,7 @@ function App() {
         timeout: 10000
       });
 
-      console.log('Got position:', position);
+      // console.log('Got position:', position);
       getWeatherData(position.coords.latitude, position.coords.longitude);
 
     } catch (e) {
@@ -134,9 +134,9 @@ function App() {
           hasDataRef.current = true; // 캐시 로드 성공 표시
           setLocationName(cachedLocation);
           setLoading(false);
-          console.log("🚀 캐시 데이터 로드 완료");
+          // console.log("🚀 캐시 데이터 로드 완료");
         } else {
-          console.log("⚠️ 캐시 데이터 형식이 구버전이거나 손상되어 무시합니다.");
+          // console.log("⚠️ 캐시 데이터 형식이 구버전이거나 손상되어 무시합니다.");
           localStorage.removeItem(CACHE_KEY);
         }
       } catch (e) {
