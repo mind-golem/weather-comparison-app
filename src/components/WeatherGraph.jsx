@@ -172,44 +172,6 @@ const WeatherGraph = ({ today, yesterday, currentIndex }) => {
                     </defs>
                 </svg>
             </div>
-
-            <style dangerouslySetInnerHTML={{
-                __html: `
-        .graph-container {
-          background: rgba(0, 0, 0, 0.2);
-          border-radius: 20px;
-          padding: 20px;
-          margin-top: 10px;
-          margin-bottom: 20px;
-          touch-action: none; /* 터치 스크롤 방지 (그래프 드래그 시) */
-        }
-        .graph-title { margin: 0 0 10px 0; font-size: 0.9rem; opacity: 0.8; }
-        .legend { display: flex; gap: 12px; margin-bottom: 10px; font-size: 0.8rem; opacity: 0.8; }
-        .legend-item { display: flex; align-items: center; gap: 6px; }
-        .dot { width: 8px; height: 8px; border-radius: 50%; }
-        .dot.blue { background: #4facfe; }
-        .dot.gray { background: #94a3b8; }
-        
-        .svg-wrapper { width: 100%; position: relative; cursor: crosshair; }
-        .weather-svg { width: 100%; height: auto; overflow: visible; }
-        
-        .graph-tooltip {
-            background: rgba(15, 23, 42, 0.95);
-            border: 1px solid rgba(255,255,255,0.2);
-            padding: 16px;
-            border-radius: 18px;
-            color: white;
-            font-size: 1.2rem;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
-            pointer-events: none;
-            min-width: 180px;
-        }
-        .tooltip-time { font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 8px; }
-        .tooltip-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 500; }
-        .val { font-weight: 800; font-size: 1.4rem; }
-        .val.blue { color: #4facfe; }
-        .val.gray { color: #94a3b8; }
-      `}} />
         </div>
     );
 };

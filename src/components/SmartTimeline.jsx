@@ -49,45 +49,21 @@ const SmartTimeline = ({ today, currentHourIndex }) => {
         if (items.length === 0) return null;
 
         return (
-            <div style={{ marginTop: '1.25rem', width: '100%' }}>
-                <h3 style={{
-                    fontSize: '0.9rem',
-                    color: '#94a3b8',
-                    fontWeight: 'bold',
-                    marginBottom: '0.625rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.375rem'
-                }}>
+            <div className="timeline-wrap">
+                <h3 className="timeline-title">
                     <Clock size={16} /> 남은 하루 예보
                 </h3>
 
-                <div style={{ display: 'flex', gap: '0.625rem' }}>
+                <div className="timeline-grid">
                     {items.map((item, idx) => (
-                        <div key={idx} style={{
-                            flex: 1,
-                            background: 'rgba(30, 41, 59, 0.6)',
-                            borderRadius: '1rem',
-                            padding: '1rem',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            border: '1px solid rgba(255,255,255,0.05)'
-                        }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                                <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>{item.time}</span>
-                                <span style={{ fontSize: '0.95rem', fontWeight: 'bold' }}>{item.label}</span>
+                        <div key={idx} className="timeline-card">
+                            <div className="timeline-meta">
+                                <span className="timeline-time">{item.time}</span>
+                                <span className="timeline-label">{item.label}</span>
                             </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{item.temp}°</span>
-                                <div style={{
-                                    padding: '0.5rem',
-                                    borderRadius: '50%',
-                                    background: item.bg,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center'
-                                }}>
+                            <div className="timeline-temp-wrap">
+                                <span className="timeline-temp">{item.temp}°</span>
+                                <div className="timeline-icon" style={{ background: item.bg }}>
                                     {item.icon}
                                 </div>
                             </div>

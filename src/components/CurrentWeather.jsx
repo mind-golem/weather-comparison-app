@@ -28,8 +28,7 @@ const CurrentWeather = ({ data, locationName }) => {
     };
 
     return (
-        <div className="card-container">
-            {/* Header Section */}
+        <section className="card-container">
             <div className="card-header">
                 <div className="badge-wrapper">
                     <Calendar size={14} style={{ marginRight: 4 }} />
@@ -38,12 +37,12 @@ const CurrentWeather = ({ data, locationName }) => {
                 <span className="location-hint">{locationName}</span>
             </div>
 
-            {/* Main Temperature Section */}
             <div className="main-info-wrapper">
                 <div className="temp-section">
                     <span className="temp-value">{temp}°</span>
                     <div className="condition-info">
                         <span className="condition-label">{description}</span>
+                        <span className="feels-label">체감 {feelsLike}°</span>
                     </div>
                 </div>
                 <div className="icon-animation-box">
@@ -51,7 +50,6 @@ const CurrentWeather = ({ data, locationName }) => {
                 </div>
             </div>
 
-            {/* Solar Terms Banner */}
             <div className={`solar-banner ${solarTerm.today ? 'has-today' : ''}`}>
                 <div className="term-block side">
                     <div className="term-meta">
@@ -85,76 +83,11 @@ const CurrentWeather = ({ data, locationName }) => {
                 </div>
             </div>
 
-            {/* Mini Info Footer */}
             <div className="card-footer">
                 <div className="footer-item"><Wind size={12} style={{ marginRight: 4 }} /> {windSpeed}m/s</div>
                 <div className="footer-item"><Droplets size={12} style={{ marginRight: 4 }} /> {humidity}%</div>
             </div>
-
-            <style dangerouslySetInnerHTML={{
-                __html: `
-        .card-container {
-          width: 100%;
-          padding: 1.25rem; /* 20px */
-          background: rgba(255, 255, 255, 0.08);
-          border-radius: 1.75rem; /* 28px */
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          display: flex;
-          flex-direction: column;
-          gap: 1rem; /* 16px */
-          box-shadow: 0 0.625rem 1.875rem rgba(0,0,0,0.1);
-        }
-        .card-header { display: flex; justify-content: space-between; align-items: center; }
-        .badge-wrapper {
-          background: rgba(255, 255, 255, 0.15);
-          padding: 0.375rem 0.75rem; /* 6px 12px */
-          border-radius: 0.75rem; /* 12px */
-          display: flex;
-          align-items: center;
-        }
-        .badge-text { font-size: 0.85rem; font-weight: 700; color: white; }
-        .location-hint { font-size: 0.75rem; opacity: 0.4; font-weight: 500; }
-
-        .main-info-wrapper { display: flex; justify-content: space-between; align-items: center; }
-        .temp-section { display: flex; align-items: flex-end; gap: 0.75rem; /* 12px */ }
-        .temp-value { font-size: 3.8rem; font-weight: 950; letter-spacing: -3px; line-height: 1; }
-        .condition-info { display: flex; flex-direction: column; margin-bottom: 0.375rem; /* 6px */ }
-        .condition-label { font-size: 1.1rem; font-weight: 800; }
-        .feels-label { font-size: 0.85rem; opacity: 0.5; }
-        
-        .icon-animation-box { animation: iconBounce 3s ease-in-out infinite; }
-        @keyframes iconBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.5rem); } }
-
-        .solar-banner {
-          background: rgba(0, 0, 0, 0.2);
-          border-radius: 1.25rem; /* 20px */
-          padding: 0.875rem; /* 14px */
-          display: flex;
-          align-items: stretch;
-          gap: 0.625rem; /* 10px */
-        }
-        .term-block { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-        .term-meta { display: flex; align-items: baseline; gap: 0.3125rem; /* 5px */ margin-bottom: 0.25rem; /* 4px */ }
-        .term-title { font-size: 0.9rem; font-weight: 800; color: #4facfe; }
-        .term-relative { font-size: 0.65rem; opacity: 0.5; font-weight: 600; }
-        .term-desc { font-size: 0.75rem; opacity: 0.8; margin: 0; line-height: 1.3; }
-        
-        .active-today { background: rgba(255, 255, 255, 0.05); border-radius: 0.625rem; /* 10px */ padding: 0.375rem; /* 6px */ }
-        .term-title-main { font-size: 0.9rem; font-weight: 800; color: #FFD700; }
-        .term-desc-main { font-size: 0.75rem; font-weight: 700; color: white; margin: 0; line-height: 1.3; }
-
-        .divider-line { width: 1px; background: rgba(255, 255, 255, 0.1); margin: 0.375rem 0.125rem; /* 6px 2px */ }
-        
-        .card-footer { display: flex; gap: 1rem; /* 16px */ }
-        .footer-item { display: flex; align-items: center; font-size: 0.8rem; font-weight: 600; opacity: 0.6; }
-
-        @media (max-width: 400px) {
-          .solar-banner { gap: 0.375rem; /* 6px */ padding: 0.625rem; /* 10px */ }
-          .term-title, .term-title-main { font-size: 0.8rem; }
-          .term-desc, .term-desc-main { font-size: 0.7rem; }
-        }
-      `}} />
-        </div>
+        </section>
     );
 };
 

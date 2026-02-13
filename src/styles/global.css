@@ -1,19 +1,16 @@
 :root {
-  --bg-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
   --glass-bg: rgba(255, 255, 255, 0.1);
   --glass-border: rgba(255, 255, 255, 0.2);
   --text-primary: #ffffff;
   --text-secondary: rgba(255, 255, 255, 0.7);
   --accent-color: #64b5f6;
   --card-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-  --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-main: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
 }
 
 body {
   margin: 0;
   padding: 0;
-  background: var(--bg-gradient);
-  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-main);
   min-height: 100vh;

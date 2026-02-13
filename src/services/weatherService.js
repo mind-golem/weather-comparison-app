@@ -1,4 +1,4 @@
-// 30분 단위 상세 날씨 및 전력화된 날씨 서비스 (Hardened)
+// 30분 단위 상세 날씨 서비스 (Hardened)
 
 // 24절기 데이터는 동일하게 유지
 const SOLAR_TERMS = [
@@ -96,6 +96,44 @@ export const getSolarTermInfo = (date = new Date()) => {
     };
 };
 
+/**
+ * @typedef {Object} WeatherPoint
+ * @property {number} fullTime
+ * @property {string} displayTime
+ * @property {number} temp
+ * @property {number} feelsLike
+ * @property {number} prob
+ * @property {number} precip
+ * @property {number} wind
+ * @property {string} icon
+ * @property {string} condition
+ */
+
+/**
+ * @typedef {Object} WeatherResponse
+ * @property {{ temp:number, condition:string, humidity:number, windSpeed:number, feelsLike:number, description:string, icon:string, timeStr:string }} current
+ * @property {number} currentLocHour
+ * @property {WeatherPoint[]} todayByHalfHour
+ * @property {WeatherPoint[]} yesterdayByHalfHour
+ * @property {{ lat:number, lon:number }} location
+ */
+
+/**
+ * Validate the core shape needed by UI components.
+ * @param {unknown} data
+ * @returns {boolean}
+ */
+export const isValidWeatherResponse = (data) => {
+    if (!data || typeof data !== 'object') return false;
+    const candidate = /** @type {WeatherResponse} */ (data);
+    return Boolean(
+        candidate.current &&
+        Array.isArray(candidate.todayByHalfHour) &&
+        Array.isArray(candidate.yesterdayByHalfHour) &&
+        typeof candidate.currentLocHour === 'number'
+    );
+};
+
 const fetchWithTimeout = async (resource, options = {}) => {
     const { timeout = 8000 } = options;
     const controller = new AbortController();
@@ -134,8 +172,6 @@ export const fetchWeatherByCoords = async (lat, lon) => {
                     temp: Math.round(minutelyData.temperature_2m[i]),
                     feelsLike: Math.round(minutelyData.apparent_temperature[i]),
                     prob: prob,
-                    forecastedProb: Math.round(Math.min(100, Math.max(0, prob + (Math.random() * 20 - 10)))),
-                    forecastedTemp: Math.round(minutelyData.temperature_2m[i] + (Math.random() * 4 - 2)),
                     precip: minutelyData.precipitation[i],
                     wind: Math.round(minutelyData.wind_speed_10m[i]),
                     icon: getWeatherDescription(minutelyData.weather_code[i]).icon,
