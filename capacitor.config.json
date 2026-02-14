@@ -2,5 +2,16 @@
     "appId": "com.korea.weather",
     "appName": "korea-weather-app",
     "webDir": "dist",
-    "bundledWebRuntime": false
+    "bundledWebRuntime": false,
+    "server": {
+        "androidScheme": "https"
+    },
+    "plugins": {
+        "CapacitorHttp": {
+            "enabled": false
+        }
+    },
+    "android": {
+        "allowMixedContent": false
+    }
 }
