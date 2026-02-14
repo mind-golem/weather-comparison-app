@@ -52,8 +52,24 @@ const writeAll = (items) => {
 };
 
 export const makeLocationBucket = (lat, lon) => {
-    const latRounded = Math.round(lat * 100) / 100;
-    const lonRounded = Math.round(lon * 100) / 100;
+    if (lat === null || lon === null) {
+        return null;
+    }
+
+    const latNum = Number(lat);
+    const lonNum = Number(lon);
+
+    if (!Number.isFinite(latNum) || !Number.isFinite(lonNum)) {
+        return null;
+    }
+
+    // Latitude must be between -90 and 90, Longitude between -180 and 180
+    if (latNum < -90 || latNum > 90 || lonNum < -180 || lonNum > 180) {
+        return null;
+    }
+
+    const latRounded = Math.round(latNum * 100) / 100;
+    const lonRounded = Math.round(lonNum * 100) / 100;
     return `${latRounded.toFixed(2)}:${lonRounded.toFixed(2)}`;
 };
 

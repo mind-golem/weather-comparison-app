@@ -27,6 +27,22 @@ describe('forecastSnapshotStore', () => {
         expect(makeLocationBucket(37.56654, 126.97801)).toBe('37.57:126.98');
     });
 
+    it('returns null for invalid coordinates', () => {
+        expect(makeLocationBucket('abc', 126.97)).toBeNull();
+        expect(makeLocationBucket(37.56, 'def')).toBeNull();
+        expect(makeLocationBucket(undefined, 126.97)).toBeNull();
+        expect(makeLocationBucket(37.56, null)).toBeNull();
+        expect(makeLocationBucket(NaN, 126.97)).toBeNull();
+        expect(makeLocationBucket(37.56, Infinity)).toBeNull();
+    });
+
+    it('returns null for coordinates out of range', () => {
+        expect(makeLocationBucket(91, 126.97)).toBeNull();
+        expect(makeLocationBucket(-91, 126.97)).toBeNull();
+        expect(makeLocationBucket(37.56, 181)).toBeNull();
+        expect(makeLocationBucket(37.56, -181)).toBeNull();
+    });
+
     it('extracts date key from api time', () => {
         expect(getDateKeyFromApiTime('2026-02-13T15:00')).toBe('2026-02-13');
     });
