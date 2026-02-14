@@ -20,9 +20,6 @@ function App() {
         locationName,
         loading,
         fetchError,
-        updatedAt,
-        dataSource,
-        isStale,
         refreshByCoords,
         hydrateFromCacheAndRevalidate
     } = useWeatherData();
@@ -110,6 +107,8 @@ function App() {
                                 onClick={() => setShowGraph((prev) => !prev)}
                                 role="button"
                                 tabIndex={0}
+                                aria-expanded={showGraph}
+                                aria-controls="weather-graph-content"
                                 onKeyDown={(event) => {
                                     if (event.key === 'Enter' || event.key === ' ') {
                                         event.preventDefault();
@@ -139,11 +138,13 @@ function App() {
                                 </div>
 
                                 {showGraph && (
-                                    <WeatherGraph
-                                        today={weatherData?.todayByHalfHour}
-                                        yesterday={weatherData?.yesterdayByHalfHour}
-                                        currentIndex={currentHourIndex}
-                                    />
+                                    <div id="weather-graph-content">
+                                        <WeatherGraph
+                                            today={weatherData?.todayByHalfHour}
+                                            yesterday={weatherData?.yesterdayByHalfHour}
+                                            currentIndex={currentHourIndex}
+                                        />
+                                    </div>
                                 )}
                             </section>
                         </div>
@@ -157,16 +158,16 @@ function App() {
                         </div>
                     </div>
                 ) : !loading && !weatherData ? (
-                    <div className="loading-container">
-                        <div className="sad-face">😢</div>
+                    <div className="loading-container" role="alert" aria-live="assertive">
+                        <div className="sad-face" aria-hidden="true">😢</div>
                         <p>{fetchError || '날씨 정보를 불러오지 못했어요.'}</p>
                         <button onClick={requestLocation} className="refresh-btn retry-btn">
                             다시 시도하기
                         </button>
                     </div>
                 ) : (
-                    <div className="loading-container">
-                        <div className="spinner" />
+                    <div className="loading-container" role="status" aria-live="polite">
+                        <div className="spinner" aria-hidden="true" />
                         <p>기분 좋은 날씨 정보를 가져오고 있어요...</p>
                     </div>
                 )}
