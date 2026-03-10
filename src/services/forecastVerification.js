@@ -1,6 +1,6 @@
 export const RAIN_FORECAST_PROB_THRESHOLD = 40;
 export const RAIN_ACTUAL_TOTAL_MM_THRESHOLD = 0.5;
-export const TEMP_MAE_GOOD_THRESHOLD = 2.0;
+const TEMP_MAE_GOOD_THRESHOLD = 2.0;
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
