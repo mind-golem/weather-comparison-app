@@ -13,14 +13,21 @@ const SmartTimeline = ({ today, currentHourIndex }) => {
 
         if (futureData.length === 0) return null;
 
-        // 2. 간단한 로직: 최고/최저 기온 찾기
-        // 복잡한 map/filter 체인 제거, 단순 for문 사용 권장하지만 여기선 Math.max 사용
-        const temps = futureData.map(d => d.temp);
-        const maxTemp = Math.max(...temps);
-        const minTemp = Math.min(...temps);
+        // 2. 간단한 로직: 최고/최저 기온 찾기 (단일 루프로 최적화)
+        let maxItem = futureData[0];
+        let minItem = futureData[0];
 
-        const maxItem = futureData.find(d => d.temp === maxTemp);
-        const minItem = futureData.find(d => d.temp === minTemp);
+        for (let i = 1; i < futureData.length; i++) {
+            const item = futureData[i];
+            if (item.temp > maxItem.temp) {
+                maxItem = item;
+            } else if (item.temp < minItem.temp) {
+                minItem = item;
+            }
+        }
+
+        const maxTemp = maxItem.temp;
+        const minTemp = minItem.temp;
 
         // 표시할 데이터 준비
         const items = [];
