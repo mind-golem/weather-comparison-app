@@ -54,7 +54,7 @@
 
 `computeVerification`은 두 배열을 인덱스로 1:1 비교한다. 폴백 스냅샷(24개, 1시간)과 실제 데이터 `yesterdayByHalfHour`(48개, 30분)를 그대로 비교하면 시간이 어긋난다.
 
-- 훅 내부의 어댑터 함수 `alignPointsForVerification(snapshotPoints, actualPoints)`가 검증 직전에 정렬한다: 스냅샷이 1시간 해상도(길이 24 이하)면 실제 데이터에서 `displayTime`이 `:00`으로 끝나는 항목만 골라 24개로 맞춘다.
+- `src/services/forecastVerification.js`에 순수 함수 `alignPointsForVerification(snapshotPoints, actualPoints)`를 추가하고, `ForecastVerification` 컴포넌트가 `computeVerification` 호출 직전에 적용한다: 스냅샷이 1시간 해상도(길이 24 이하)면 실제 데이터에서 `displayTime`이 `:00`으로 끝나는 항목만 골라 24개로 맞춘다.
 - 30분 해상도 스냅샷(기존 경로)은 정렬 없이 그대로 통과한다.
 - 정시 샘플링은 현재의 30분 샘플링과 같은 방식의 근사이므로 임계값 재조정은 하지 않는다.
 
