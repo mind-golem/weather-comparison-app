@@ -134,7 +134,7 @@ export const isValidWeatherResponse = (data) => {
     );
 };
 
-const fetchWithTimeout = async (resource, options = {}) => {
+export const fetchWithTimeout = async (resource, options = {}) => {
     const { timeout = 8000 } = options;
     const controller = new AbortController();
     const id = setTimeout(() => controller.abort(), timeout);
