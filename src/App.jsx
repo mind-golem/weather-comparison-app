@@ -6,6 +6,7 @@ import ForecastVerification from './components/ForecastVerification';
 import LocationModal from './components/LocationModal';
 import SmartTimeline from './components/SmartTimeline';
 import WeatherGraph from './components/WeatherGraph';
+import WeeklyForecast from './components/WeeklyForecast';
 import { useForecastVerification } from './hooks/useForecastVerification';
 import { useLocation } from './hooks/useLocation';
 import { useWeatherData } from './hooks/useWeatherData';
@@ -13,6 +14,7 @@ import { useWeatherData } from './hooks/useWeatherData';
 function App() {
     const [showLocationModal, setShowLocationModal] = useState(false);
     const [showGraph, setShowGraph] = useState(false);
+    const [activeTab, setActiveTab] = useState('today');
 
     const { resolveCurrentLocation } = useLocation();
     const {
@@ -143,11 +145,43 @@ function App() {
                         </div>
 
                         <div className="scrollable-list">
-                            <SmartTimeline today={weatherData?.todayByHalfHour} currentHourIndex={currentHourIndex} />
-                            <ForecastVerification
-                                snapshot={verificationSnapshot}
-                                actualYesterday={weatherData?.yesterdayByHalfHour}
-                            />
+                            <div className="timeline-tabs" role="tablist" aria-label="예보 기간 선택">
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    id="tab-today"
+                                    aria-selected={activeTab === 'today'}
+                                    aria-controls="tabpanel-today"
+                                    className="tab-btn"
+                                    onClick={() => setActiveTab('today')}
+                                >
+                                    오늘
+                                </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    id="tab-weekly"
+                                    aria-selected={activeTab === 'weekly'}
+                                    aria-controls="tabpanel-weekly"
+                                    className="tab-btn"
+                                    onClick={() => setActiveTab('weekly')}
+                                >
+                                    주간
+                                </button>
+                            </div>
+                            {activeTab === 'today' ? (
+                                <div role="tabpanel" id="tabpanel-today" aria-labelledby="tab-today">
+                                    <SmartTimeline today={weatherData?.todayByHalfHour} currentHourIndex={currentHourIndex} />
+                                    <ForecastVerification
+                                        snapshot={verificationSnapshot}
+                                        actualYesterday={weatherData?.yesterdayByHalfHour}
+                                    />
+                                </div>
+                            ) : (
+                                <div role="tabpanel" id="tabpanel-weekly" aria-labelledby="tab-weekly">
+                                    <WeeklyForecast days={weatherData?.dailyForecast} />
+                                </div>
+                            )}
                         </div>
                     </div>
                 ) : !loading && !weatherData ? (
