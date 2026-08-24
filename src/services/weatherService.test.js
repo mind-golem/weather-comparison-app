@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { fetchWeatherByCoords, formatRelativeDate, getSolarTermInfo, isValidWeatherResponse } from './weatherService';
+import { fetchDailyForecast, fetchWeatherByCoords, formatRelativeDate, getSolarTermInfo, isValidWeatherResponse } from './weatherService';
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -99,5 +99,80 @@ describe('fetchWeatherByCoords', () => {
             status: 503
         }));
         await expect(fetchWeatherByCoords(37.56, 126.97)).rejects.toThrow('Weather API Error: 503');
+    });
+});
+
+describe('fetchDailyForecast', () => {
+    // 2026-08-09는 일요일
+    const makeDaily = () => ({
+        time: ['2026-08-09', '2026-08-10', '2026-08-11', '2026-08-12', '2026-08-13', '2026-08-14', '2026-08-15'],
+        weather_code: [0, 3, 61, 0, 2, 80, 1],
+        temperature_2m_max: [33.2, 31.0, 28.4, 30.1, 32.6, 29.9, 31.5],
+        temperature_2m_min: [25.1, 24.3, 23.8, 24.0, 25.5, 24.8, 25.0],
+        precipitation_probability_max: [10, 30, 80, 5, 20, 70, 15]
+    });
+
+    const mockFetch = (payload, ok = true) => {
+        globalThis.fetch = vi.fn().mockResolvedValue({ ok, json: async () => payload });
+    };
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('maps 7 days with labels, icons and rounded temps', async () => {
+        mockFetch({ daily: makeDaily() });
+        const result = await fetchDailyForecast(37.57, 126.98);
+        expect(result).toHaveLength(7);
+        expect(result[0]).toEqual({
+            dateKey: '2026-08-09',
+            dayLabel: '오늘',
+            icon: 'Sun',
+            condition: '말끔한 하늘',
+            tempMax: 33,
+            tempMin: 25,
+            prob: 10
+        });
+        expect(result[1].dayLabel).toBe('월');
+        expect(result[2].icon).toBe('Rain');
+        expect(result[6].dayLabel).toBe('토');
+    });
+
+    it('requests daily variables for 7 forecast days', async () => {
+        mockFetch({ daily: makeDaily() });
+        await fetchDailyForecast(37.57, 126.98);
+        const url = globalThis.fetch.mock.calls[0][0];
+        expect(url).toContain('daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max');
+        expect(url).toContain('forecast_days=7');
+    });
+
+    it('returns null when daily block is missing or malformed', async () => {
+        mockFetch({});
+        expect(await fetchDailyForecast(37.57, 126.98)).toBeNull();
+
+        const broken = makeDaily();
+        broken.temperature_2m_max = broken.temperature_2m_max.slice(0, 3);
+        mockFetch({ daily: broken });
+        expect(await fetchDailyForecast(37.57, 126.98)).toBeNull();
+    });
+
+    it('returns null on non-ok response and on network error', async () => {
+        mockFetch({ daily: makeDaily() }, false);
+        expect(await fetchDailyForecast(37.57, 126.98)).toBeNull();
+
+        globalThis.fetch = vi.fn().mockRejectedValue(new Error('network down'));
+        expect(await fetchDailyForecast(37.57, 126.98)).toBeNull();
+    });
+});
+
+describe('isValidWeatherResponse backward compatibility', () => {
+    it('accepts cached data without dailyForecast field', () => {
+        const legacy = {
+            current: { temp: 25, timeStr: '2026-08-09T12:00' },
+            currentLocHour: 12,
+            todayByHalfHour: [],
+            yesterdayByHalfHour: []
+        };
+        expect(isValidWeatherResponse(legacy)).toBe(true);
     });
 });
