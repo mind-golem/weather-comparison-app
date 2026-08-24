@@ -65,3 +65,20 @@ export const computeVerification = ({ snapshotPoints, actualPoints }) => {
     };
 };
 
+/**
+ * 스냅샷과 실제 데이터의 해상도를 맞춘다.
+ * 폴백 스냅샷(1시간, ≤24개)이면 실제 30분 데이터에서 정시 항목만 남긴다.
+ * @param {Array<{displayTime:string}>} snapshotPoints
+ * @param {Array<{displayTime:string}>} actualPoints
+ * @returns {{snapshotPoints: Array, actualPoints: Array} | null}
+ */
+export const alignPointsForVerification = (snapshotPoints, actualPoints) => {
+    if (!Array.isArray(snapshotPoints) || !Array.isArray(actualPoints)) return null;
+    if (snapshotPoints.length > 24) {
+        return { snapshotPoints, actualPoints };
+    }
+    const hourlyActuals = actualPoints.filter(
+        (p) => typeof p?.displayTime === 'string' && p.displayTime.endsWith(':00')
+    );
+    return { snapshotPoints, actualPoints: hourlyActuals };
+};
