@@ -1,13 +1,15 @@
 import { useMemo } from 'react';
 import { AlertCircle, CheckCircle2, CloudRain, ShieldCheck, Thermometer } from 'lucide-react';
-import { computeVerification } from '../services/forecastVerification';
+import { alignPointsForVerification, computeVerification } from '../services/forecastVerification';
 
 const ForecastVerification = ({ snapshot, actualYesterday }) => {
     const result = useMemo(() => {
         if (!snapshot?.points || !Array.isArray(actualYesterday) || actualYesterday.length === 0) return null;
+        const aligned = alignPointsForVerification(snapshot.points, actualYesterday);
+        if (!aligned) return null;
         return computeVerification({
-            snapshotPoints: snapshot.points,
-            actualPoints: actualYesterday
+            snapshotPoints: aligned.snapshotPoints,
+            actualPoints: aligned.actualPoints
         });
     }, [actualYesterday, snapshot]);
 
