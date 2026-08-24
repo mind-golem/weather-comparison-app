@@ -6,9 +6,9 @@ import ForecastVerification from './components/ForecastVerification';
 import LocationModal from './components/LocationModal';
 import SmartTimeline from './components/SmartTimeline';
 import WeatherGraph from './components/WeatherGraph';
+import { useForecastVerification } from './hooks/useForecastVerification';
 import { useLocation } from './hooks/useLocation';
 import { useWeatherData } from './hooks/useWeatherData';
-import { getDateKeyFromApiTime, getSnapshot, makeLocationBucket, shiftDateKey } from './services/forecastSnapshotStore';
 
 function App() {
     const [showLocationModal, setShowLocationModal] = useState(false);
@@ -65,14 +65,7 @@ function App() {
         return `오늘은 어제 같은 시간보다 기온이 ${diffVal}° ${diff > 0 ? '높아요.' : '낮아요.'}`;
     }, [currentHourIndex, weatherData]);
 
-    const verificationSnapshot = useMemo(() => {
-        if (!weatherData?.location || !weatherData?.current?.timeStr) return null;
-        const bucket = makeLocationBucket(weatherData.location.lat, weatherData.location.lon);
-        const todayKey = getDateKeyFromApiTime(weatherData.current.timeStr);
-        const yesterdayKey = todayKey ? shiftDateKey(todayKey, -1) : null;
-        if (!yesterdayKey) return null;
-        return getSnapshot(bucket, yesterdayKey);
-    }, [weatherData]);
+    const verificationSnapshot = useForecastVerification(weatherData);
 
     return (
         <div className="app-container">

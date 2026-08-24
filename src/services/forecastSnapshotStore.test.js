@@ -70,5 +70,19 @@ describe('forecastSnapshotStore', () => {
         expect(getSnapshot(bucket, '2026-02-01')).toBeNull();
         expect(getSnapshot(bucket, '2026-02-05')).not.toBeNull();
     });
-});
 
+    it('persists optional source field on fallback snapshots', () => {
+        const points = [{ displayTime: '00:00', temp: 25, prob: 10, precip: 0 }];
+        writeSnapshotIfAbsent('37.57:126.98', '2026-08-08', '2026-08-09T09:00:00.000Z', points, 'previous_runs');
+        const snap = getSnapshot('37.57:126.98', '2026-08-08');
+        expect(snap.source).toBe('previous_runs');
+        expect(snap.points).toHaveLength(1);
+    });
+
+    it('omits source field when not provided (legacy call shape)', () => {
+        const points = [{ displayTime: '00:00', temp: 25, prob: 10, precip: 0 }];
+        writeSnapshotIfAbsent('37.57:126.98', '2026-08-07', '2026-08-08T09:00:00.000Z', points);
+        const snap = getSnapshot('37.57:126.98', '2026-08-07');
+        expect('source' in snap).toBe(false);
+    });
+});

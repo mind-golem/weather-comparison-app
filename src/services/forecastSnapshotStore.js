@@ -16,6 +16,7 @@ const SNAPSHOT_SCHEMA_VERSION = 1;
  * @property {string} dateKey
  * @property {string} capturedAt
  * @property {SnapshotPoint[]} points
+ * @property {string} [source] 폴백 출처 (예: 'previous_runs'). 로컬 캡처 스냅샷에는 없음.
  */
 
 const getStorage = () => {
@@ -104,7 +105,7 @@ export const getSnapshot = (bucket, dateKey) => {
     return /** @type {ForecastSnapshot} */ (hit);
 };
 
-export const writeSnapshotIfAbsent = (bucket, dateKey, capturedAt, points) => {
+export const writeSnapshotIfAbsent = (bucket, dateKey, capturedAt, points, source) => {
     if (!bucket || !dateKey || !capturedAt || !Array.isArray(points)) return;
     const items = readAll();
     const exists = items.some((it) => it?.bucket === bucket && it?.dateKey === dateKey);
@@ -123,7 +124,8 @@ export const writeSnapshotIfAbsent = (bucket, dateKey, capturedAt, points) => {
         bucket,
         dateKey,
         capturedAt,
-        points: mapped
+        points: mapped,
+        ...(source ? { source } : {})
     });
     writeAll(items);
 };
