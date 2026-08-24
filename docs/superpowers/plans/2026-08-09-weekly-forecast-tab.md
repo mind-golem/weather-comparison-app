@@ -32,7 +32,7 @@
 - Consumes: 같은 모듈의 `fetchWithTimeout`, `getWeatherDescription(code)` (→ `{description, icon}`).
 - Produces: `fetchDailyForecast(lat: number, lon: number): Promise<Array<{dateKey: string, dayLabel: string, icon: string, condition: string, tempMax: number, tempMin: number, prob: number}> | null>` — 오늘 포함 7일. 실패 시 null.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `src/services/weatherService.test.js`에 추가 (import에 `fetchDailyForecast` 포함, `vi`/`afterEach`가 아직 없으면 import에 추가):
 
@@ -113,12 +113,12 @@ describe('isValidWeatherResponse backward compatibility', () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/services/weatherService.test.js`
 Expected: FAIL — `fetchDailyForecast` export 없음. (`isValidWeatherResponse` 케이스는 이미 통과할 수 있음 — 회귀 가드로 유지.)
 
-- [ ] **Step 3: Implement `fetchDailyForecast`**
+- [x] **Step 3: Implement `fetchDailyForecast`**
 
 `src/services/weatherService.js` 파일 끝(`getWeatherDescription` 정의 아래)에 추가:
 
@@ -165,12 +165,12 @@ export const fetchDailyForecast = async (lat, lon) => {
 };
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/services/weatherService.test.js` → PASS.
 Run: `npm run test:run` → 전체 PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/services/weatherService.js src/services/weatherService.test.js
@@ -188,7 +188,7 @@ git commit -m "feat: add 7-day daily forecast service"
 - Consumes: Task 1의 `fetchDailyForecast`.
 - Produces: `weatherData.dailyForecast` — `Array<{dateKey, dayLabel, icon, condition, tempMax, tempMin, prob}> | null`. 캐시 envelope의 `data`에도 동일하게 포함. Task 3의 `WeeklyForecast`가 `days` prop으로 소비.
 
-- [ ] **Step 1: Implement parallel fetch**
+- [x] **Step 1: Implement parallel fetch**
 
 `src/hooks/useWeatherData.js` 2행 import 교체:
 
@@ -211,12 +211,12 @@ import { fetchDailyForecast, fetchWeatherByCoords, isValidWeatherResponse } from
 
 이후 로직(envelope 구성, 스냅샷 기록, `setWeatherData(data)`, `writeCache(envelope)`)은 `data` 변수를 그대로 사용하므로 변경 없음 — `envelope.data`에 `dailyForecast`가 자동 포함된다. (`fetchWeatherByCoords`가 실패하면 Promise.all이 reject되어 기존 catch로 떨어지고, `fetchDailyForecast`는 실패 시 null을 반환할 뿐 reject하지 않으므로 메인 갱신을 막지 않는다.)
 
-- [ ] **Step 2: Verify — lint and full tests**
+- [x] **Step 2: Verify — lint and full tests**
 
 Run: `npm run lint` → 에러 없음.
 Run: `npm run test:run` → 전체 PASS (Task 1의 하위호환 테스트가 구버전 캐시 유효성을 보장).
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/hooks/useWeatherData.js
@@ -236,7 +236,7 @@ git commit -m "feat: join daily forecast into weather data via parallel fetch"
 - Consumes: Task 2의 `weatherData.dailyForecast`.
 - Produces: `<WeeklyForecast days={weatherData?.dailyForecast} />` — days가 null/빈 배열이면 안내 문구 렌더.
 
-- [ ] **Step 1: Create the component**
+- [x] **Step 1: Create the component**
 
 `src/components/WeeklyForecast.jsx`:
 
@@ -280,7 +280,7 @@ const WeeklyForecast = ({ days }) => {
 export default WeeklyForecast;
 ```
 
-- [ ] **Step 2: Add tabs to App.jsx**
+- [x] **Step 2: Add tabs to App.jsx**
 
 `src/App.jsx`:
 - import 추가: `import WeeklyForecast from './components/WeeklyForecast';`
@@ -323,7 +323,7 @@ export default WeeklyForecast;
                         </div>
 ```
 
-- [ ] **Step 3: Add styles**
+- [x] **Step 3: Add styles**
 
 `src/App.css` 끝에 추가:
 
@@ -404,7 +404,7 @@ export default WeeklyForecast;
 }
 ```
 
-- [ ] **Step 4: Verify — lint, tests, manual check**
+- [x] **Step 4: Verify — lint, tests, manual check**
 
 Run: `npm run lint` → 에러 없음.
 Run: `npm run test:run` → 전체 PASS.
@@ -414,7 +414,7 @@ Manual: `npm run dev` 실행 후:
 3. DevTools Network에서 daily 호출을 차단(또는 오프라인)하고 새로고침 → 주간 탭에 "주간 예보를 불러오지 못했어요."가 뜨고 오늘 탭은 정상인지 확인.
 4. 키보드 Tab/Enter로 탭 전환이 되는지 확인.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/components/WeeklyForecast.jsx src/App.jsx src/App.css

@@ -33,7 +33,7 @@
 - Consumes: `fetchWithTimeout(resource, options)` — `weatherService.js`에 이미 존재하는 8초 타임아웃 fetch 래퍼 (이 태스크에서 export로 전환).
 - Produces: `fetchYesterdayForecast(lat: number, lon: number): Promise<{dateKey: string, points: Array<{displayTime: string, temp: number, prob: number, precip: number}>} | null>` — 어제 24개(1시간 간격) 포인트. 실패 시 null.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `src/services/previousForecastService.test.js` 생성:
 
@@ -108,12 +108,12 @@ describe('fetchYesterdayForecast', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `npx vitest run src/services/previousForecastService.test.js`
 Expected: FAIL — `previousForecastService.js` 모듈이 없어 import 에러.
 
-- [ ] **Step 3: Export `fetchWithTimeout` and write the service**
+- [x] **Step 3: Export `fetchWithTimeout` and write the service**
 
 `src/services/weatherService.js:137`에서 `const fetchWithTimeout = async (...)` 을 `export const fetchWithTimeout = async (...)` 으로 변경 (본문 수정 없음).
 
@@ -164,12 +164,12 @@ export const fetchYesterdayForecast = async (lat, lon) => {
 };
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/services/previousForecastService.test.js` → 전체 PASS.
 Run: `npm run test:run` → 기존 테스트 회귀 없음 확인.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/services/previousForecastService.js src/services/previousForecastService.test.js src/services/weatherService.js
@@ -191,7 +191,7 @@ git commit -m "feat: add Previous Runs API service for yesterday's forecast"
   - `writeSnapshotIfAbsent(bucket, dateKey, capturedAt, points, source?)` — source가 truthy면 저장 항목에 `source` 필드 포함. 기존 4-인자 호출은 동작 불변.
   - `alignPointsForVerification(snapshotPoints, actualPoints): {snapshotPoints, actualPoints} | null` — 스냅샷이 1시간 해상도(길이 ≤ 24)면 actualPoints를 정시(`:00`) 항목만으로 필터. 30분 해상도면 무변형 통과. 배열이 아니면 null.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `src/services/forecastSnapshotStore.test.js`의 `describe('forecastSnapshotStore', ...)` 블록 안에 추가 (이 파일은 beforeEach에서 인메모리 localStorage를 주입함 — 기존 패턴 그대로 활용):
 
@@ -242,12 +242,12 @@ describe('alignPointsForVerification', () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/services/forecastSnapshotStore.test.js src/services/forecastVerification.test.js`
 Expected: FAIL — `source` 필드 없음, `alignPointsForVerification` export 없음.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `forecastSnapshotStore.js`의 `writeSnapshotIfAbsent`:
 
@@ -300,11 +300,11 @@ export const alignPointsForVerification = (snapshotPoints, actualPoints) => {
 };
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/services/forecastSnapshotStore.test.js src/services/forecastVerification.test.js` → PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/services/forecastSnapshotStore.js src/services/forecastSnapshotStore.test.js src/services/forecastVerification.js src/services/forecastVerification.test.js
@@ -324,7 +324,7 @@ git commit -m "feat: snapshot source field and resolution-aligning adapter for v
 - Consumes: Task 1의 `fetchYesterdayForecast`, Task 2의 `writeSnapshotIfAbsent(..., source)`와 `alignPointsForVerification`, 기존 `getSnapshot`/`makeLocationBucket`/`getDateKeyFromApiTime`/`shiftDateKey`.
 - Produces: `useForecastVerification(weatherData): ForecastSnapshot | null` — App.jsx가 기존 `verificationSnapshot`과 동일한 방식으로 `<ForecastVerification snapshot={...}>`에 전달.
 
-- [ ] **Step 1: Write the hook**
+- [x] **Step 1: Write the hook**
 
 (참고: 이 저장소에는 컴포넌트/훅 테스트 인프라(@testing-library, jsdom)가 없다. 훅의 협력 로직은 Task 1·2의 서비스 단위 테스트로 커버되며, 이 태스크는 수동 검증(Step 4)으로 확인한다. 테스트 인프라 도입은 범위 외.)
 
@@ -378,7 +378,7 @@ export const useForecastVerification = (weatherData) => {
 };
 ```
 
-- [ ] **Step 2: Wire into App.jsx**
+- [x] **Step 2: Wire into App.jsx**
 
 `src/App.jsx`:
 - import 교체: 11행의 `import { getDateKeyFromApiTime, getSnapshot, makeLocationBucket, shiftDateKey } from './services/forecastSnapshotStore';` 를 삭제하고 `import { useForecastVerification } from './hooks/useForecastVerification';` 추가.
@@ -391,7 +391,7 @@ export const useForecastVerification = (weatherData) => {
 - 1행의 `useMemo` import는 `briefingMessage`가 계속 사용하므로 유지.
 - `<ForecastVerification snapshot={verificationSnapshot} actualYesterday={...}>` 렌더 부분(154-157행)은 변경 없음.
 
-- [ ] **Step 3: Apply alignment in ForecastVerification component**
+- [x] **Step 3: Apply alignment in ForecastVerification component**
 
 `src/components/ForecastVerification.jsx` 상단 import에 `alignPointsForVerification` 추가하고 6-12행의 useMemo를 교체:
 
@@ -412,7 +412,7 @@ const ForecastVerification = ({ snapshot, actualYesterday }) => {
 
 나머지 렌더 로직은 변경 없음.
 
-- [ ] **Step 4: Verify — lint, full tests, manual check**
+- [x] **Step 4: Verify — lint, full tests, manual check**
 
 Run: `npm run lint` → 에러 없음.
 Run: `npm run test:run` → 전체 PASS.
@@ -422,7 +422,7 @@ Manual: `npm run dev` 실행 후 브라우저에서:
 3. Local Storage에서 `FORECAST_SNAPSHOTS_V1`에 `source: 'previous_runs'` 항목이 생겼는지 확인.
 4. 다시 새로고침 → Network 탭에 previous-runs 호출이 **없는지** 확인 (저장된 폴백 재사용).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/hooks/useForecastVerification.js src/App.jsx src/components/ForecastVerification.jsx
