@@ -226,3 +226,44 @@ const getWeatherDescription = (code) => {
     };
     return codes[code] || { description: '구름 많음', icon: 'Cloud' };
 };
+
+const DAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
+
+/**
+ * 앞으로 7일(오늘 포함) 일별 예보. 실패 시 null — 호출측은 메인 날씨와 독립적으로 처리한다.
+ * @param {number} lat
+ * @param {number} lon
+ * @returns {Promise<Array<{dateKey:string, dayLabel:string, icon:string, condition:string, tempMax:number, tempMin:number, prob:number}> | null>}
+ */
+export const fetchDailyForecast = async (lat, lon) => {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7`;
+
+    try {
+        const response = await fetchWithTimeout(url);
+        if (!response.ok) return null;
+        const data = await response.json();
+
+        const daily = data?.daily;
+        if (!daily || !Array.isArray(daily.time) || daily.time.length === 0) return null;
+        const { weather_code, temperature_2m_max, temperature_2m_min, precipitation_probability_max } = daily;
+        const sameLength = (arr) => Array.isArray(arr) && arr.length === daily.time.length;
+        if (![weather_code, temperature_2m_max, temperature_2m_min].every(sameLength)) return null;
+
+        return daily.time.map((dateKey, i) => {
+            const info = getWeatherDescription(weather_code[i]);
+            const dayIdx = new Date(`${dateKey}T00:00:00`).getDay();
+            return {
+                dateKey,
+                dayLabel: i === 0 ? '오늘' : DAY_LABELS[dayIdx],
+                icon: info.icon,
+                condition: info.description,
+                tempMax: Math.round(temperature_2m_max[i]),
+                tempMin: Math.round(temperature_2m_min[i]),
+                prob: Number(precipitation_probability_max?.[i] ?? 0)
+            };
+        });
+    } catch (error) {
+        console.warn('Daily forecast fetch failed:', error);
+        return null;
+    }
+};

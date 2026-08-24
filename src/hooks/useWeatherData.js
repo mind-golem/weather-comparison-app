@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { fetchWeatherByCoords, isValidWeatherResponse } from '../services/weatherService';
+import { fetchDailyForecast, fetchWeatherByCoords, isValidWeatherResponse } from '../services/weatherService';
 import { getDateKeyFromApiTime, makeLocationBucket, pruneSnapshots, writeSnapshotIfAbsent } from '../services/forecastSnapshotStore';
 
 const CACHE_KEY = 'WEATHER_CACHE_V2';
@@ -83,10 +83,16 @@ export const useWeatherData = () => {
         setFetchError(null);
 
         try {
-            const data = await fetchWeatherByCoords(lat, lon);
-            if (!isValidWeatherResponse(data)) {
+            // 주간 예보는 별도 경량 호출로 병렬 실행한다. 실패 시 null을 반환할 뿐
+            // reject하지 않으므로 메인 날씨 갱신을 막지 않는다.
+            const [fetched, daily] = await Promise.all([
+                fetchWeatherByCoords(lat, lon),
+                fetchDailyForecast(lat, lon)
+            ]);
+            if (!isValidWeatherResponse(fetched)) {
                 throw new Error('Invalid API Data Structure');
             }
+            const data = { ...fetched, dailyForecast: daily };
 
             const nowIso = new Date().toISOString();
             const envelope = {
