@@ -40,7 +40,7 @@
   - `getWeatherDescription(code)`가 눈 코드에 대해 `{ description, icon: 'Snow' }`를 반환한다. 이 함수는 export되지 않으므로 `fetchDailyForecast`를 통해 간접 검증한다.
   - `src/components/weatherIcons.js`가 `WEATHER_ICONS` 객체와 `resolveWeatherIcon(name)` 함수를 export한다. `resolveWeatherIcon`은 아이콘 이름 문자열을 받아 lucide-react 컴포넌트를 반환하고, 모르는 이름이면 `Cloud`를 반환한다. Task 3의 `SmartTimeline.jsx`가 이것을 사용한다.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `src/services/weatherService.test.js`의 `describe('fetchDailyForecast', ...)` 블록 안, 마지막 케이스 뒤이자 블록을 닫는 `});` 앞에 추가한다. (이 블록에는 이미 `makeDaily`와 `mockFetch` 헬퍼가 정의돼 있으므로 그대로 쓴다.)
 
@@ -59,12 +59,12 @@
     });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `npx vitest run src/services/weatherService.test.js`
 Expected: FAIL — 눈 코드가 코드 맵에 없어 기본값으로 떨어지므로 `icon`이 `'Snow'`가 아니라 `'Cloud'`, `condition`이 `'약한 눈'`이 아니라 `'구름 많음'`이다.
 
-- [ ] **Step 3: Add the snow codes**
+- [x] **Step 3: Add the snow codes**
 
 `src/services/weatherService.js`의 `codes` 객체(215-226행)에서 `95` 항목 뒤에 눈 코드를 추가한다. 기존 항목은 변경하지 않는다.
 
@@ -78,11 +78,11 @@ Expected: FAIL — 눈 코드가 코드 맵에 없어 기본값으로 떨어지�
         86: { description: '강한 소나기눈', icon: 'Snow' },
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `npx vitest run src/services/weatherService.test.js` → 전체 PASS.
 
-- [ ] **Step 5: Create the shared icon map**
+- [x] **Step 5: Create the shared icon map**
 
 `src/components/weatherIcons.js` 생성:
 
@@ -107,7 +107,7 @@ export const WEATHER_ICONS = {
 export const resolveWeatherIcon = (name) => WEATHER_ICONS[name] || Cloud;
 ```
 
-- [ ] **Step 6: Use the shared map in WeeklyForecast**
+- [x] **Step 6: Use the shared map in WeeklyForecast**
 
 `src/components/WeeklyForecast.jsx`의 1-3행을 교체한다.
 
@@ -141,13 +141,13 @@ import { resolveWeatherIcon } from './weatherIcons';
 
 파일의 나머지(컴포넌트 본문, JSX, export)는 변경하지 않는다.
 
-- [ ] **Step 7: Run tests and lint to verify**
+- [x] **Step 7: Run tests and lint to verify**
 
 Run: `npm run test:run` → 전체 PASS.
 Run: `npm run lint` → 에러 8건 (아직 기준선 유지 — `SmartTimeline.jsx` 6건은 Task 3에서 사라진다).
 Run: `npm run build` → 성공 (`WeeklyForecast.jsx`가 더 이상 존재하지 않는 `Cloud`/`ICON_MAP` 식별자를 참조하지 않는지 확인).
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src/services/weatherService.js src/services/weatherService.test.js src/components/weatherIcons.js src/components/WeeklyForecast.jsx
@@ -173,7 +173,7 @@ git commit -m "feat: recognize snow weather codes and share the icon map"
     - `{ kind: 'temperature', title: '남은 하루 예보', items: [{ label: string, time: string, temp: number, direction: 'up'|'down' }] }`
     - `{ kind: 'tomorrow', title: '내일 미리보기', tempMin: number, tempMax: number, prob: number, condition: string, icon: string }`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `src/services/dayOutlook.test.js` 생성:
 
@@ -326,12 +326,12 @@ describe('buildDayOutlook', () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/services/dayOutlook.test.js`
 Expected: FAIL — `dayOutlook.js` 모듈이 없어 import 에러가 난다.
 
-- [ ] **Step 3: Implement the decision function**
+- [x] **Step 3: Implement the decision function**
 
 `src/services/dayOutlook.js` 생성:
 
@@ -417,13 +417,13 @@ export const buildDayOutlook = ({ points, currentIndex, tomorrow }) => {
 };
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/services/dayOutlook.test.js` → 전체 PASS.
 Run: `npm run test:run` → 전체 PASS (기존 테스트에 회귀 없음).
 Run: `npm run lint` → 에러 8건 (아직 기준선 유지).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/services/dayOutlook.js src/services/dayOutlook.test.js
@@ -447,7 +447,7 @@ git commit -m "feat: pick what the rest of the day is worth saying"
   - `weatherData.dailyForecast` — Task 2의 `tomorrow` 인자로 `dailyForecast[1]`을 넘긴다. 이 필드는 이미 존재하므로 **새 API 호출이 없다.**
 - Produces: 없음 (최종 소비자).
 
-- [ ] **Step 1: Rewrite the component as a renderer**
+- [x] **Step 1: Rewrite the component as a renderer**
 
 `src/components/SmartTimeline.jsx` 전체를 아래로 교체한다:
 
@@ -554,7 +554,7 @@ const SmartTimeline = ({ today, currentHourIndex, tomorrow }) => {
 export default SmartTimeline;
 ```
 
-- [ ] **Step 2: Pass tomorrow's forecast from App**
+- [x] **Step 2: Pass tomorrow's forecast from App**
 
 `src/App.jsx:174`의 `<SmartTimeline>` 한 줄을 교체한다.
 
@@ -576,18 +576,18 @@ export default SmartTimeline;
 
 `App.jsx`의 다른 부분은 변경하지 않는다.
 
-- [ ] **Step 3: Verify no stale label survives**
+- [x] **Step 3: Verify no stale label survives**
 
 Run: `grep -rn "오늘 최고\|오늘 최저" src/`
 Expected: 결과 없음.
 
-- [ ] **Step 4: Run tests, lint and build**
+- [x] **Step 4: Run tests, lint and build**
 
 Run: `npm run test:run` → 전체 PASS.
 Run: `npm run lint` → **에러 2건** (`WeatherGraph.jsx`의 `react-hooks/rules-of-hooks` 2건만 남는다). `SmartTimeline.jsx`의 6건이 사라졌는지 확인한다 — 사라지지 않았다면 try/catch가 남아 있는 것이다.
 Run: `npm run build` → 성공.
 
-- [ ] **Step 5: Verify in the running app**
+- [x] **Step 5: Verify in the running app**
 
 Run: `npm run dev`
 
@@ -609,7 +609,7 @@ m.buildDayOutlook({ points: [{ displayTime: '23:00', temp: 25, prob: 0, precip: 
 
 확인이 끝나면 dev 서버를 종료한다.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/components/SmartTimeline.jsx src/App.jsx
@@ -629,13 +629,13 @@ git commit -m "feat: show what the rest of the day actually holds"
 - Consumes: Task 1-3의 모든 변경.
 - Produces: `android/app/build/outputs/apk/release/app-release.apk` — 서명된 릴리스 APK.
 
-- [ ] **Step 1: Verify the full gate set**
+- [x] **Step 1: Verify the full gate set**
 
 Run: `npm run test:run` → 전체 PASS.
 Run: `npm run lint` → 에러 2건 (`WeatherGraph.jsx`만 남은 상태).
 Run: `npm run build` → 성공.
 
-- [ ] **Step 2: Build and sign**
+- [x] **Step 2: Build and sign**
 
 ```bash
 npm run build
@@ -645,7 +645,7 @@ cd android && ./gradlew assembleRelease --no-daemon
 
 Expected: `BUILD SUCCESSFUL`. 서명은 `android/keystore.properties`(gitignore 대상, 로컬에 존재)에서 읽는다.
 
-- [ ] **Step 3: Verify the APK is signed**
+- [x] **Step 3: Verify the APK is signed**
 
 ```bash
 "$LOCALAPPDATA/Android/Sdk/build-tools/36.1.0/apksigner.bat" verify --print-certs \
@@ -654,7 +654,7 @@ Expected: `BUILD SUCCESSFUL`. 서명은 `android/keystore.properties`(gitignore 
 
 Expected: `Signer #1 certificate DN: CN=jh.kang, OU=mindgolem, O=mindgolem, L=bundang, ST=seongnam, C=82`
 
-- [ ] **Step 4: Confirm the changes are in the bundle**
+- [x] **Step 4: Confirm the changes are in the bundle**
 
 ```bash
 grep -c "남은 시간 최고\|내일 미리보기" android/app/src/main/assets/public/assets/*.js
@@ -663,7 +663,7 @@ grep -c "오늘 최고" android/app/src/main/assets/public/assets/*.js
 
 Expected: 첫 번째는 1 이상, 두 번째는 **0**.
 
-- [ ] **Step 5: Mark the plan complete and commit**
+- [x] **Step 5: Mark the plan complete and commit**
 
 ```bash
 sed -i 's/^- \[ \] \*\*Step/- [x] **Step/' docs/superpowers/plans/2026-08-25-day-outlook.md
