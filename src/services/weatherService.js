@@ -1,5 +1,7 @@
 // 30분 단위 상세 날씨 서비스 (Hardened)
 
+import { buildPrecipBuckets } from './weeklyDetail';
+
 // 24절기 데이터는 동일하게 유지
 const SOLAR_TERMS = [
     { name: '소한', date: '01-05', meaning: '가장 추운 때예요. ❄️' },
@@ -239,10 +241,10 @@ const DAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
  * 앞으로 7일(오늘 포함) 일별 예보. 실패 시 null — 호출측은 메인 날씨와 독립적으로 처리한다.
  * @param {number} lat
  * @param {number} lon
- * @returns {Promise<Array<{dateKey:string, dayLabel:string, icon:string, condition:string, tempMax:number, tempMin:number, prob:number}> | null>}
+ * @returns {Promise<Array<{dateKey:string, dayLabel:string, icon:string, condition:string, tempMax:number, tempMin:number, prob:number, hourlyTemps: number[]|null, precipBuckets: Array<{label:string, prob:number}>|null}> | null>}
  */
 export const fetchDailyForecast = async (lat, lon) => {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,precipitation_probability&timezone=Asia%2FSeoul&forecast_days=7`;
 
     try {
         const response = await fetchWithTimeout(url);
@@ -255,9 +257,20 @@ export const fetchDailyForecast = async (lat, lon) => {
         const sameLength = (arr) => Array.isArray(arr) && arr.length === daily.time.length;
         if (![weather_code, temperature_2m_max, temperature_2m_min].every(sameLength)) return null;
 
+        // 시간별 블록은 선택 사항이다. 없거나 짧으면 daily 부분만 정상 반환한다.
+        const hourly = data?.hourly;
+        const expectedHours = daily.time.length * 24;
+        const hasHourly =
+            Boolean(hourly) &&
+            Array.isArray(hourly.temperature_2m) &&
+            hourly.temperature_2m.length >= expectedHours &&
+            Array.isArray(hourly.precipitation_probability) &&
+            hourly.precipitation_probability.length >= expectedHours;
+
         return daily.time.map((dateKey, i) => {
             const info = getWeatherDescription(weather_code[i]);
             const dayIdx = new Date(`${dateKey}T00:00:00`).getDay();
+            const start = i * 24;
             return {
                 dateKey,
                 dayLabel: i === 0 ? '오늘' : DAY_LABELS[dayIdx],
@@ -265,7 +278,16 @@ export const fetchDailyForecast = async (lat, lon) => {
                 condition: info.description,
                 tempMax: Math.round(temperature_2m_max[i]),
                 tempMin: Math.round(temperature_2m_min[i]),
-                prob: Number(precipitation_probability_max?.[i] ?? 0)
+                prob: Number(precipitation_probability_max?.[i] ?? 0),
+                hourlyTemps: hasHourly
+                    ? hourly.temperature_2m.slice(start, start + 24).map((t) => {
+                          const value = Number(t);
+                          return t == null || !Number.isFinite(value) ? null : Math.round(value * 10) / 10;
+                      })
+                    : null,
+                precipBuckets: hasHourly
+                    ? buildPrecipBuckets(hourly.precipitation_probability.slice(start, start + 24))
+                    : null
             };
         });
     } catch (error) {

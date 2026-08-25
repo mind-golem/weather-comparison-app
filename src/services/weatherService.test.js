@@ -131,7 +131,9 @@ describe('fetchDailyForecast', () => {
             condition: '말끔한 하늘',
             tempMax: 33,
             tempMin: 25,
-            prob: 10
+            prob: 10,
+            hourlyTemps: null,
+            precipBuckets: null
         });
         expect(result[1].dayLabel).toBe('월');
         expect(result[2].icon).toBe('Rain');
@@ -175,6 +177,111 @@ describe('fetchDailyForecast', () => {
         expect(result[2].condition).toBe('강한 눈');
         // 눈이 아닌 코드는 영향을 받지 않는다
         expect(result[6].icon).toBe('Sun');
+    });
+
+    // 7일 x 24시간. 기온은 0..167 이라 잘라낸 구간을 인덱스로 확인할 수 있고,
+    // 확률은 매일 0..23 이 반복돼 구간 최댓값이 5, 11, 17, 23 으로 고정된다.
+    const makeHourly = () => ({
+        time: Array.from({ length: 168 }, (_, i) => `h${i}`),
+        temperature_2m: Array.from({ length: 168 }, (_, i) => i),
+        precipitation_probability: Array.from({ length: 168 }, (_, i) => i % 24)
+    });
+
+    it('requests hourly temperature and precipitation probability in the same call', async () => {
+        mockFetch({ daily: makeDaily(), hourly: makeHourly() });
+        await fetchDailyForecast(37.57, 126.98);
+        const url = globalThis.fetch.mock.calls[0][0];
+
+        expect(url).toContain('hourly=temperature_2m,precipitation_probability');
+        // 요청은 여전히 한 번뿐이다
+        expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('slices each day its own 24 hours of temperature', async () => {
+        mockFetch({ daily: makeDaily(), hourly: makeHourly() });
+        const result = await fetchDailyForecast(37.57, 126.98);
+
+        expect(result[0].hourlyTemps).toHaveLength(24);
+        expect(result[0].hourlyTemps[0]).toBe(0);
+        expect(result[0].hourlyTemps[23]).toBe(23);
+        // 둘째 날은 인덱스 24부터
+        expect(result[1].hourlyTemps[0]).toBe(24);
+        expect(result[6].hourlyTemps[23]).toBe(167);
+    });
+
+    it('rounds hourly temperatures to one decimal', async () => {
+        const hourly = makeHourly();
+        hourly.temperature_2m = Array.from({ length: 168 }, () => 21.4567);
+        mockFetch({ daily: makeDaily(), hourly });
+        const result = await fetchDailyForecast(37.57, 126.98);
+
+        expect(result[0].hourlyTemps[0]).toBe(21.5);
+    });
+
+    it('marks a missing hour as null rather than zero degrees', async () => {
+        const hourly = makeHourly();
+        hourly.temperature_2m[5] = null;
+        mockFetch({ daily: makeDaily(), hourly });
+        const result = await fetchDailyForecast(37.57, 126.98);
+
+        expect(result[0].hourlyTemps[5]).toBeNull();
+        // 이웃한 시간은 영향을 받지 않는다
+        expect(result[0].hourlyTemps[4]).toBe(4);
+        expect(result[0].hourlyTemps[6]).toBe(6);
+    });
+
+    it('attaches six-hour precipitation buckets to each day', async () => {
+        mockFetch({ daily: makeDaily(), hourly: makeHourly() });
+        const result = await fetchDailyForecast(37.57, 126.98);
+
+        expect(result[0].precipBuckets).toHaveLength(4);
+        expect(result[0].precipBuckets.map((b) => b.label)).toEqual(['새벽', '오전', '오후', '밤']);
+        expect(result[0].precipBuckets.map((b) => b.prob)).toEqual([5, 11, 17, 23]);
+        expect(result[3].precipBuckets.map((b) => b.prob)).toEqual([5, 11, 17, 23]);
+    });
+
+    it('keeps the daily fields untouched when hourly is present', async () => {
+        mockFetch({ daily: makeDaily(), hourly: makeHourly() });
+        const result = await fetchDailyForecast(37.57, 126.98);
+
+        expect(result[0].dayLabel).toBe('오늘');
+        expect(result[0].tempMax).toBe(33);
+        expect(result[0].tempMin).toBe(25);
+        expect(result[0].prob).toBe(10);
+        expect(result[0].icon).toBe('Sun');
+    });
+
+    it('returns null hourly fields when the hourly block is missing', async () => {
+        mockFetch({ daily: makeDaily() });
+        const result = await fetchDailyForecast(37.57, 126.98);
+
+        expect(result).toHaveLength(7);
+        expect(result[0].hourlyTemps).toBeNull();
+        expect(result[0].precipBuckets).toBeNull();
+        // daily 부분은 정상이어야 한다
+        expect(result[0].tempMax).toBe(33);
+    });
+
+    it('returns null hourly fields when the hourly block is too short', async () => {
+        const hourly = makeHourly();
+        hourly.temperature_2m = hourly.temperature_2m.slice(0, 100);
+        mockFetch({ daily: makeDaily(), hourly });
+        const result = await fetchDailyForecast(37.57, 126.98);
+
+        expect(result[0].hourlyTemps).toBeNull();
+        expect(result[0].precipBuckets).toBeNull();
+        expect(result[0].tempMax).toBe(33);
+    });
+
+    it('returns null hourly fields when only the probability array is short', async () => {
+        const hourly = makeHourly();
+        hourly.precipitation_probability = hourly.precipitation_probability.slice(0, 100);
+        mockFetch({ daily: makeDaily(), hourly });
+        const result = await fetchDailyForecast(37.57, 126.98);
+
+        expect(result[0].hourlyTemps).toBeNull();
+        expect(result[0].precipBuckets).toBeNull();
+        expect(result[0].tempMax).toBe(33);
     });
 });
 
