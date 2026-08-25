@@ -39,7 +39,11 @@ const HalfHourStrip = ({ points, currentIndex }) => {
                             data-current={i === currentIndex ? 'true' : undefined}
                         >
                             <span className="strip-temp">{temp}°</span>
-                            <span className="strip-bar" style={{ height: `${height}px` }} />
+                            {/* 트랙 높이는 고정. 막대는 바닥에서 위로 자란다 —
+                                아래로 길어지면 "더 덥다"로 읽히지 않는다. */}
+                            <span className="strip-bar-track">
+                                <span className="strip-bar" style={{ height: `${height}px` }} />
+                            </span>
                             <span className="strip-prob">{prob > 0 ? `${prob}%` : ''}</span>
                             <span className={time.endsWith(':00') ? 'strip-time is-hour' : 'strip-time'}>{time}</span>
                         </div>

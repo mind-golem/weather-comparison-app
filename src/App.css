@@ -22,14 +22,18 @@ body {
 }
 
 .app-container {
+    /* 여백 크기는 이 변수로만 바꾼다. padding 단축 속성을 다시 쓰면
+       아래 인셋 padding-top/bottom이 통째로 리셋되어 상태바와 겹친다. */
+    --app-pad: 1rem;
+
     width: 100%;
     max-width: 28rem;
     margin: 0 auto;
-    padding: 1rem;
+    padding: var(--app-pad);
     /* 시스템 바(상태바·제스처바) 아래로 내용이 깔리지 않도록 인셋만큼 더 띄운다.
        값은 Capacitor SystemBars가 주입하고, 웹 브라우저에서는 env()로 떨어진다. */
-    padding-top: calc(1rem + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
-    padding-bottom: calc(1rem + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+    padding-top: calc(var(--app-pad) + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+    padding-bottom: calc(var(--app-pad) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -857,7 +861,8 @@ body {
 
 @media (max-width: 420px) {
     .app-container {
-        padding: 0.75rem;
+        /* padding 단축 속성을 쓰지 않는다 — 인셋 padding이 리셋된다 */
+        --app-pad: 0.75rem;
     }
 
     .title-wrap h1 {
@@ -1089,16 +1094,26 @@ body {
     font-weight: 600;
 }
 
+/* BAR_MIN(12) + BAR_RANGE(40) = 52. 트랙이 고정 높이라 모든 칸의
+   아래 라벨이 같은 줄에 정렬되고, 막대는 바닥에서 위로만 자란다. */
+.strip-bar-track {
+    height: 52px;
+    display: flex;
+    align-items: flex-end;
+}
+
 .strip-bar {
     width: 3px;
     border-radius: 2px;
     background: linear-gradient(180deg, #ff8a80, #4facfe);
 }
 
+/* 값이 없는 칸도 같은 높이를 차지해야 아래 시각 라벨이 한 줄로 정렬된다 */
 .strip-prob {
     font-size: 0.65rem;
     color: #4facfe;
-    min-height: 0.9rem;
+    height: 1rem;
+    line-height: 1rem;
 }
 
 .strip-time {
