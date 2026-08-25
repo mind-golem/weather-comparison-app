@@ -24,3 +24,34 @@ export const buildPrecipBuckets = (hourlyProbs) => {
         return { label, prob: Math.round(max) };
     });
 };
+
+/** 아무리 일교차가 0이어도 막대가 보이도록 하는 최소 폭 (%) */
+const MIN_BAR_WIDTH = 2;
+
+/**
+ * 한 주의 최저~최고를 공통 축으로 삼아 각 날의 막대 좌표를 낸다.
+ * 막대 폭이 그 날의 일교차이므로, 세로로 훑으면 일교차가 큰 날이 보인다.
+ * 축을 고정값으로 두면 겨울에 전부 화면 밖으로 나가므로 매번 계산한다.
+ * @param {Array<{tempMin: number, tempMax: number}>} days
+ * @returns {{domainMin: number, domainMax: number, bars: Array<{left: number, width: number}>} | null}
+ */
+export const buildRangeAxis = (days) => {
+    if (!Array.isArray(days) || days.length === 0) return null;
+
+    const mins = days.map((d) => d?.tempMin != null ? Number(d.tempMin) : NaN);
+    const maxs = days.map((d) => d?.tempMax != null ? Number(d.tempMax) : NaN);
+    if (![...mins, ...maxs].every(Number.isFinite)) return null;
+
+    // 양쪽 1°씩 여유를 둔다. 이 여유 때문에 span은 언제나 2 이상이라 0으로 나눌 일이 없다.
+    const domainMin = Math.floor(Math.min(...mins)) - 1;
+    const domainMax = Math.ceil(Math.max(...maxs)) + 1;
+    const span = domainMax - domainMin;
+
+    const bars = days.map((_, i) => {
+        const width = Math.max(MIN_BAR_WIDTH, ((maxs[i] - mins[i]) / span) * 100);
+        const left = Math.min(((mins[i] - domainMin) / span) * 100, 100 - width);
+        return { left, width };
+    });
+
+    return { domainMin, domainMax, bars };
+};
