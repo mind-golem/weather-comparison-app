@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUCKET_LABELS, buildPrecipBuckets, buildRangeAxis } from './weeklyDetail';
+import { BUCKET_LABELS, buildComparisonSeries, buildPrecipBuckets, buildRangeAxis } from './weeklyDetail';
 
 // 0..23 이 순서대로 들어가면 구간 최댓값은 5, 11, 17, 23 이 된다
 const ramp = () => Array.from({ length: 24 }, (_, h) => h);
@@ -135,5 +135,88 @@ describe('buildRangeAxis', () => {
         // Day 2가 가장 넓어야 한다 (일교차 15°)
         const widest = axis.bars.reduce((a, b) => (b.width > a.width ? b : a));
         expect(widest).toEqual(axis.bars[2]);
+    });
+});
+
+describe('buildComparisonSeries', () => {
+    const halfHour = (count, base) =>
+        Array.from({ length: count }, (_, i) => ({
+            displayTime: `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`,
+            temp: base + i
+        }));
+
+    const week = () => [
+        { dateKey: '2026-08-26', dayLabel: '오늘', hourlyTemps: Array.from({ length: 24 }, (_, h) => 20 + h) },
+        { dateKey: '2026-08-27', dayLabel: '목', hourlyTemps: Array.from({ length: 24 }, (_, h) => 10 + h) },
+        { dateKey: '2026-08-28', dayLabel: '금', hourlyTemps: null }
+    ];
+
+    it('compares today against yesterday for the first row', () => {
+        const result = buildComparisonSeries({
+            days: week(), index: 0,
+            todayByHalfHour: halfHour(48, 20), yesterdayByHalfHour: halfHour(48, 15)
+        });
+
+        expect(result.series).toHaveLength(2);
+        expect(result.series[0].label).toBe('오늘');
+        expect(result.series[1].label).toBe('어제');
+        expect(result.series[0].points).toHaveLength(48);
+        expect(result.series[1].points).toHaveLength(48);
+        expect(result.series[0].points[0]).toBe(20);
+        expect(result.series[1].points[0]).toBe(15);
+        expect(result.timeLabels[0]).toBe('00:00');
+        expect(result.timeLabels[47]).toBe('23:30');
+    });
+
+    it('compares today against the chosen day for any other row', () => {
+        const result = buildComparisonSeries({
+            days: week(), index: 1,
+            todayByHalfHour: halfHour(48, 20), yesterdayByHalfHour: halfHour(48, 15)
+        });
+
+        expect(result.series[0].label).toBe('오늘');
+        expect(result.series[1].label).toBe('목');
+        expect(result.series[0].points).toHaveLength(24);
+        expect(result.series[1].points).toHaveLength(24);
+        expect(result.series[0].points[0]).toBe(20);
+        expect(result.series[1].points[0]).toBe(10);
+        expect(result.timeLabels).toHaveLength(24);
+        expect(result.timeLabels[0]).toBe('00:00');
+        expect(result.timeLabels[23]).toBe('23:00');
+    });
+
+    it('uses the shorter length when the two half-hour arrays disagree', () => {
+        const result = buildComparisonSeries({
+            days: week(), index: 0,
+            todayByHalfHour: halfHour(48, 20), yesterdayByHalfHour: halfHour(30, 15)
+        });
+
+        expect(result.series[0].points).toHaveLength(30);
+        expect(result.series[1].points).toHaveLength(30);
+        expect(result.timeLabels).toHaveLength(30);
+    });
+
+    it('returns null when the chosen day has no hourly temperatures', () => {
+        expect(buildComparisonSeries({
+            days: week(), index: 2,
+            todayByHalfHour: halfHour(48, 20), yesterdayByHalfHour: halfHour(48, 15)
+        })).toBeNull();
+    });
+
+    it('returns null when yesterday is missing on the first row', () => {
+        expect(buildComparisonSeries({
+            days: week(), index: 0,
+            todayByHalfHour: halfHour(48, 20), yesterdayByHalfHour: null
+        })).toBeNull();
+    });
+
+    it('returns null for an index that is not in the week', () => {
+        expect(buildComparisonSeries({
+            days: week(), index: 9,
+            todayByHalfHour: halfHour(48, 20), yesterdayByHalfHour: halfHour(48, 15)
+        })).toBeNull();
+        expect(buildComparisonSeries({
+            days: null, index: 0, todayByHalfHour: [], yesterdayByHalfHour: []
+        })).toBeNull();
     });
 });

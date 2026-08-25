@@ -77,3 +77,47 @@ export const buildRangeAxis = (days) => {
 
     return { domainMin, domainMax, bars };
 };
+
+/**
+ * 주간 행을 펼쳤을 때 그래프가 그릴 두 계열을 고른다.
+ * 오늘 행에는 "선택한 요일"이 없으므로 어제와 비교한다 — 이 앱의 정체성이기도 하고
+ * 그 데이터는 이미 받아와 있다.
+ * 색과 선 모양은 표현이라 여기서 정하지 않는다.
+ * @param {{
+ *   days: Array<{dateKey: string, dayLabel: string, hourlyTemps: number[]|null}>,
+ *   index: number,
+ *   todayByHalfHour: Array<{displayTime: string, temp: number}>,
+ *   yesterdayByHalfHour: Array<{displayTime: string, temp: number}>
+ * }} args
+ * @returns {{series: Array<{key: string, label: string, points: number[]}>, timeLabels: string[]} | null}
+ */
+export const buildComparisonSeries = ({ days, index, todayByHalfHour, yesterdayByHalfHour }) => {
+    if (!Array.isArray(days) || !days[index]) return null;
+
+    if (index === 0) {
+        if (!Array.isArray(todayByHalfHour) || !Array.isArray(yesterdayByHalfHour)) return null;
+        const len = Math.min(todayByHalfHour.length, yesterdayByHalfHour.length);
+        if (len === 0) return null;
+        return {
+            series: [
+                { key: 'today', label: '오늘', points: todayByHalfHour.slice(0, len).map((p) => Number(p?.temp ?? 0)) },
+                { key: 'yesterday', label: '어제', points: yesterdayByHalfHour.slice(0, len).map((p) => Number(p?.temp ?? 0)) }
+            ],
+            timeLabels: todayByHalfHour.slice(0, len).map((p) => String(p?.displayTime ?? ''))
+        };
+    }
+
+    const todayTemps = days[0]?.hourlyTemps;
+    const otherTemps = days[index]?.hourlyTemps;
+    if (!Array.isArray(todayTemps) || !Array.isArray(otherTemps)) return null;
+    const len = Math.min(todayTemps.length, otherTemps.length);
+    if (len === 0) return null;
+
+    return {
+        series: [
+            { key: 'today', label: '오늘', points: todayTemps.slice(0, len) },
+            { key: days[index].dateKey, label: days[index].dayLabel, points: otherTemps.slice(0, len) }
+        ],
+        timeLabels: Array.from({ length: len }, (_, h) => `${String(h).padStart(2, '0')}:00`)
+    };
+};
