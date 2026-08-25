@@ -194,7 +194,11 @@ function App() {
                                 </div>
                             ) : (
                                 <div role="tabpanel" id="tabpanel-weekly" aria-labelledby="tab-weekly">
-                                    <WeeklyForecast days={weatherData?.dailyForecast} />
+                                    <WeeklyForecast
+                                        days={weatherData?.dailyForecast}
+                                        todayByHalfHour={weatherData?.todayByHalfHour}
+                                        yesterdayByHalfHour={weatherData?.yesterdayByHalfHour}
+                                    />
                                 </div>
                             )}
                         </div>

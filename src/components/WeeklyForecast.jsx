@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { buildRangeAxis } from '../services/weeklyDetail';
+import { buildComparisonSeries, buildRangeAxis } from '../services/weeklyDetail';
+import WeatherGraph from './WeatherGraph';
 import { resolveWeatherIcon } from './weatherIcons';
 
-const WeeklyForecast = ({ days }) => {
+const WeeklyForecast = ({ days, todayByHalfHour, yesterdayByHalfHour }) => {
     // 훅은 early return보다 먼저. 열린 행의 dateKey 하나만 들고 있으므로
     // 다른 행을 누르면 이전 행은 저절로 닫힌다.
     const [expandedDateKey, setExpandedDateKey] = useState(null);
@@ -73,6 +74,22 @@ const WeeklyForecast = ({ days }) => {
                                             </li>
                                         ))}
                                     </ul>
+                                    {(() => {
+                                        const comparison = buildComparisonSeries({
+                                            days,
+                                            index: i,
+                                            todayByHalfHour,
+                                            yesterdayByHalfHour
+                                        });
+                                        if (!comparison) return null;
+                                        return (
+                                            <WeatherGraph
+                                                series={comparison.series}
+                                                timeLabels={comparison.timeLabels}
+                                                markerIndex={null}
+                                            />
+                                        );
+                                    })()}
                                 </div>
                             )}
                         </li>
