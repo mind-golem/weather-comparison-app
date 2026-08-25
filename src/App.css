@@ -900,6 +900,19 @@ body {
     align-items: center;
     gap: 10px;
     padding: 10px 4px;
+    /* 버튼 기본 스타일 제거 — 행처럼 보여야 한다 */
+    width: 100%;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.weekly-row[aria-disabled='true'] {
+    cursor: default;
+    opacity: 0.6;
 }
 
 .weekly-sky {
@@ -958,6 +971,40 @@ body {
     font-size: 11px;
     opacity: 0.55;
     text-align: center;
+}
+
+.weekly-detail {
+    padding: 0 4px 12px;
+}
+
+.weekly-buckets {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+.weekly-bucket {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.weekly-bucket-label {
+    font-size: 11px;
+    opacity: 0.7;
+}
+
+.weekly-bucket-prob {
+    font-size: 15px;
+    font-weight: 700;
+    color: #4facfe;
 }
 
 /* 단위가 붙는 값(12.5mm 등)은 1.5rem으로는 좁은 2열 카드를 넘친다 */
