@@ -85,4 +85,28 @@ describe('forecastSnapshotStore', () => {
         const snap = getSnapshot('37.57:126.98', '2026-08-07');
         expect('source' in snap).toBe(false);
     });
+
+    it('writes snapshots at schema version 2', () => {
+        writeSnapshotIfAbsent('37.57:126.98', '2026-08-24', '2026-08-25T09:00:00.000Z', [
+            { displayTime: '00:00', temp: 25, prob: 10, precip: 0 }
+        ]);
+        const stored = JSON.parse(globalThis.localStorage.getItem('FORECAST_SNAPSHOTS_V1'));
+        expect(stored.schemaVersion).toBe(2);
+        expect(stored.items[0].schemaVersion).toBe(2);
+    });
+
+    it('ignores snapshots written under schema version 1', () => {
+        // 절반값 precip을 담은 구버전 저장분을 직접 심는다
+        globalThis.localStorage.setItem('FORECAST_SNAPSHOTS_V1', JSON.stringify({
+            schemaVersion: 1,
+            items: [{
+                schemaVersion: 1,
+                bucket: '37.57:126.98',
+                dateKey: '2026-08-24',
+                capturedAt: '2026-08-25T09:00:00.000Z',
+                points: [{ displayTime: '00:00', temp: 25, prob: 10, precip: 4.4 }]
+            }]
+        }));
+        expect(getSnapshot('37.57:126.98', '2026-08-24')).toBeNull();
+    });
 });

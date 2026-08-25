@@ -172,7 +172,7 @@ export const fetchWeatherByCoords = async (lat, lon) => {
                     temp: Math.round(minutelyData.temperature_2m[i]),
                     feelsLike: Math.round(minutelyData.apparent_temperature[i]),
                     prob: prob,
-                    precip: minutelyData.precipitation[i],
+                    precip: (minutelyData.precipitation[i] ?? 0) + (minutelyData.precipitation[i + 1] ?? 0),
                     wind: Math.round(minutelyData.wind_speed_10m[i]),
                     icon: getWeatherDescription(minutelyData.weather_code[i]).icon,
                     condition: getWeatherDescription(minutelyData.weather_code[i]).description

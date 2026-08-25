@@ -3,7 +3,7 @@ import { fetchDailyForecast, fetchWeatherByCoords, isValidWeatherResponse } from
 import { getDateKeyFromApiTime, makeLocationBucket, pruneSnapshots, writeSnapshotIfAbsent } from '../services/forecastSnapshotStore';
 
 const CACHE_KEY = 'WEATHER_CACHE_V2';
-const CACHE_SCHEMA_VERSION = 2;
+const CACHE_SCHEMA_VERSION = 3;
 const CACHE_TTL_MS = 3 * 60 * 60 * 1000;
 
 /**

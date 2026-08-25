@@ -71,8 +71,8 @@ const ForecastVerification = ({ snapshot, actualYesterday }) => {
                     </div>
                     <div className="comparison-row">
                         <div className="comp-item">
-                            <span className="sub-label">최대 예보</span>
-                            <span className="comp-val">{result.maxProb}%</span>
+                            <span className="sub-label">예보</span>
+                            <span className="comp-val">{result.forecastPrecip}mm</span>
                         </div>
                         <div className="arrow">→</div>
                         <div className="comp-item">

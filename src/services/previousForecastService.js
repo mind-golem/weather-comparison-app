@@ -32,7 +32,8 @@ export const fetchYesterdayForecast = async (lat, lon) => {
                 temp: Math.round(temps[i]),
                 // 주의: Previous Runs API는 precipitation_probability_previous_day1을 항상 null로 내려준다
                 // (2026-08 확인). 따라서 폴백 스냅샷의 prob은 실질적으로 항상 0이다.
-                // 강수 판정은 computeVerification이 실제 기록(actualPoints)에서 읽으므로 영향받지 않는다.
+                // 강수 판정은 확률이 아니라 강수량(precip)을 기준으로 이뤄지므로 영향받지 않는다.
+                // prob 필드는 판정에 쓰이지 않으며 포인트 형태를 일관되게 유지하기 위해서만 남겨둔다.
                 prob: Number(probs[i] ?? 0),
                 precip: Number(precips[i] ?? 0)
             });

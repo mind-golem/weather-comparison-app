@@ -176,3 +176,80 @@ describe('isValidWeatherResponse backward compatibility', () => {
         expect(isValidWeatherResponse(legacy)).toBe(true);
     });
 });
+
+describe('processWeatherData precipitation accumulation', () => {
+    // 15분 간격 강수량은 각 구간의 누적량이므로, 30분 포인트는 인접 두 구간의 합이어야 한다.
+    const createPrecipPayload = () => {
+        const length = 192;
+        const start = new Date('2026-02-13T00:00:00+09:00');
+        const minutelyTime = Array.from({ length }, (_, idx) => {
+            const time = new Date(start.getTime() + idx * 15 * 60 * 1000);
+            return time.toISOString().slice(0, 16);
+        });
+
+        return {
+            current: {
+                temperature_2m: 6.5,
+                relative_humidity_2m: 50,
+                apparent_temperature: 4.9,
+                weather_code: 1,
+                wind_speed_10m: 3.2,
+                time: '2026-02-13T15:00'
+            },
+            hourly: {
+                temperature_2m: Array.from({ length: 48 }, (_, i) => i),
+                apparent_temperature: Array.from({ length: 48 }, (_, i) => i),
+                precipitation_probability: Array.from({ length: 48 }, (_, i) => i % 100),
+                precipitation: Array.from({ length: 48 }, () => 0),
+                wind_speed_10m: Array.from({ length: 48 }, () => 2)
+            },
+            minutely_15: {
+                time: minutelyTime,
+                temperature_2m: Array.from({ length }, (_, i) => 5 + (i % 7)),
+                apparent_temperature: Array.from({ length }, (_, i) => 4 + (i % 7)),
+                // 0,1,2,0,1,2... 정수라 부동소수점 오차 없이 합을 검증할 수 있다
+                precipitation: Array.from({ length }, (_, i) => i % 3),
+                wind_speed_10m: Array.from({ length }, () => 2),
+                weather_code: Array.from({ length }, () => 1)
+            }
+        };
+    };
+
+    it('sums adjacent 15-minute intervals into each 30-minute point', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => createPrecipPayload()
+        }));
+
+        const result = await fetchWeatherByCoords(37.56, 126.97);
+        // 어제 첫 포인트 = m[0] + m[1] = 0 + 1 = 1
+        expect(result.yesterdayByHalfHour[0].precip).toBe(1);
+        // 어제 두 번째 포인트 = m[2] + m[3] = 2 + 0 = 2
+        expect(result.yesterdayByHalfHour[1].precip).toBe(2);
+    });
+
+    it('preserves the daily total across resampling', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => createPrecipPayload()
+        }));
+
+        const result = await fetchWeatherByCoords(37.56, 126.97);
+        // m[i] = i % 3 이므로 96개(32주기 x 3) 합은 96
+        const expectedTotal = Array.from({ length: 96 }, (_, i) => i % 3).reduce((a, b) => a + b, 0);
+        const actualTotal = result.yesterdayByHalfHour.reduce((sum, p) => sum + p.precip, 0);
+        expect(actualTotal).toBe(expectedTotal);
+        expect(actualTotal).toBe(96);
+    });
+
+    it('still samples temperature at the interval start (instantaneous field)', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => createPrecipPayload()
+        }));
+
+        const result = await fetchWeatherByCoords(37.56, 126.97);
+        // temp = 5 + (i % 7), 두 번째 포인트는 i=2 이므로 7
+        expect(result.yesterdayByHalfHour[1].temp).toBe(7);
+    });
+});
