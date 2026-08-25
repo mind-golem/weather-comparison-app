@@ -886,17 +886,39 @@ body {
     padding: 0;
 }
 
-.weekly-row {
-    display: grid;
-    grid-template-columns: 48px 28px 1fr auto;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 4px;
+.weekly-item {
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.weekly-row:last-child {
+.weekly-item:last-child {
     border-bottom: none;
+}
+
+.weekly-row {
+    display: grid;
+    grid-template-columns: 44px auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 4px;
+    /* 버튼 기본 스타일 제거 — 행처럼 보여야 한다 */
+    width: 100%;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.weekly-row[aria-disabled='true'] {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.weekly-sky {
+    display: flex;
+    align-items: center;
+    gap: 5px;
 }
 
 .weekly-day {
@@ -925,6 +947,64 @@ body {
     padding: 16px;
     text-align: center;
     opacity: 0.8;
+}
+
+.weekly-range {
+    position: relative;
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.weekly-range-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #64b5f6, #ff8a80);
+}
+
+.weekly-axis-note {
+    margin: 12px 0 0;
+    font-size: 11px;
+    opacity: 0.55;
+    text-align: center;
+}
+
+.weekly-detail {
+    padding: 0 4px 12px;
+}
+
+.weekly-buckets {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+.weekly-bucket {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.weekly-bucket-label {
+    font-size: 11px;
+    opacity: 0.7;
+}
+
+.weekly-bucket-prob {
+    font-size: 15px;
+    font-weight: 700;
+    color: #4facfe;
 }
 
 /* 단위가 붙는 값(12.5mm 등)은 1.5rem으로는 좁은 2열 카드를 넘친다 */
