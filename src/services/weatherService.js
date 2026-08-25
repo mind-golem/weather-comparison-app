@@ -223,6 +223,12 @@ const getWeatherDescription = (code) => {
         61: { description: '비', icon: 'Rain' },
         80: { description: '소나기', icon: 'Rain' },
         95: { description: '천둥번개', icon: 'CloudRain' },
+        71: { description: '약한 눈', icon: 'Snow' },
+        73: { description: '눈', icon: 'Snow' },
+        75: { description: '강한 눈', icon: 'Snow' },
+        77: { description: '싸락눈', icon: 'Snow' },
+        85: { description: '소나기눈', icon: 'Snow' },
+        86: { description: '강한 소나기눈', icon: 'Snow' },
     };
     return codes[code] || { description: '구름 많음', icon: 'Cloud' };
 };

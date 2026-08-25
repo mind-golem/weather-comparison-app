@@ -163,6 +163,19 @@ describe('fetchDailyForecast', () => {
         globalThis.fetch = vi.fn().mockRejectedValue(new Error('network down'));
         expect(await fetchDailyForecast(37.57, 126.98)).toBeNull();
     });
+
+    it('maps snow weather codes to the Snow icon', async () => {
+        const daily = makeDaily();
+        daily.weather_code = [71, 73, 75, 77, 85, 86, 0];
+        mockFetch({ daily });
+        const result = await fetchDailyForecast(37.57, 126.98);
+
+        expect(result.slice(0, 6).every((d) => d.icon === 'Snow')).toBe(true);
+        expect(result[0].condition).toBe('약한 눈');
+        expect(result[2].condition).toBe('강한 눈');
+        // 눈이 아닌 코드는 영향을 받지 않는다
+        expect(result[6].icon).toBe('Sun');
+    });
 });
 
 describe('isValidWeatherResponse backward compatibility', () => {
