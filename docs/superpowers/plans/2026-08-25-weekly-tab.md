@@ -53,7 +53,7 @@ buildRangeAxis(days)
 - Consumes: `buildRangeAxis(days)` — 위 "소비하는 인터페이스" 참조.
 - Produces: `.weekly-item` / `.weekly-row` / `.weekly-sky` / `.weekly-range` / `.weekly-range-fill` / `.weekly-axis-note` 클래스와 그 마크업. Task 2가 `.weekly-row`를 버튼으로 바꾸고 `.weekly-item` 안에 펼침 영역을 더한다.
 
-- [ ] **Step 1: Replace the component**
+- [x] **Step 1: Replace the component**
 
 `src/components/WeeklyForecast.jsx` 전체를 아래로 교체한다:
 
@@ -118,7 +118,7 @@ const WeeklyForecast = ({ days }) => {
 export default WeeklyForecast;
 ```
 
-- [ ] **Step 2: Update the styles**
+- [x] **Step 2: Update the styles**
 
 `src/App.css`의 `.weekly-row` 규칙(889-896행)을 아래로 교체한다. 테두리는 `.weekly-item`으로 옮긴다 — Task 2에서 행 아래에 펼침 영역이 들어가면 테두리가 그 아래에 와야 하기 때문이다.
 
@@ -193,13 +193,13 @@ export default WeeklyForecast;
 }
 ```
 
-- [ ] **Step 3: Run the gates**
+- [x] **Step 3: Run the gates**
 
 Run: `npm run test:run` → **87개 통과** (이 태스크는 테스트를 더하지 않는다).
 Run: `npm run lint` → 에러 2건 (기준선 유지).
 Run: `npm run build` → 성공.
 
-- [ ] **Step 4: Measure the row in a real browser**
+- [x] **Step 4: Measure the row in a real browser**
 
 이 저장소에서 좁은 폭 레이아웃이 두 번 깨졌다. 눈으로만 보지 말고 재야 한다.
 
@@ -233,7 +233,7 @@ Expected: 7행 모두 같은 높이, `모든 막대가 트랙 안: true`, `행 �
 
 확인이 끝나면 dev 서버를 종료한다. 측정 결과를 리포트에 붙인다.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/components/WeeklyForecast.jsx src/App.css
@@ -254,7 +254,7 @@ git commit -m "feat: show each day's temperature range as a bar on a shared axis
 - Consumes: Task 1의 `.weekly-item`/`.weekly-row` 구조, 각 날짜의 `precipBuckets`.
 - Produces: 없음 (3단계가 이 펼침 영역 안에 그래프를 더한다 — `.weekly-detail` 이 그 자리다).
 
-- [ ] **Step 1: Turn the row into a disclosure button**
+- [x] **Step 1: Turn the row into a disclosure button**
 
 `src/components/WeeklyForecast.jsx` 전체를 아래로 교체한다. **`useState`가 early return보다 위에 있다는 점에 주의한다** — 반대로 두면 이 저장소에 이미 두 건 있는 조건부 훅 린트 에러가 하나 더 생긴다.
 
@@ -352,7 +352,7 @@ const WeeklyForecast = ({ days }) => {
 export default WeeklyForecast;
 ```
 
-- [ ] **Step 2: Style the button and the panel**
+- [x] **Step 2: Style the button and the panel**
 
 `src/App.css`의 `.weekly-row` 규칙에 버튼 리셋을 더한다. Task 1에서 만든 그리드 속성은 그대로 두고 아래 줄들을 추가한다:
 
@@ -417,13 +417,13 @@ export default WeeklyForecast;
 }
 ```
 
-- [ ] **Step 3: Run the gates**
+- [x] **Step 3: Run the gates**
 
 Run: `npm run test:run` → **87개 통과**.
 Run: `npm run lint` → 에러 2건 (기준선 유지). **3건이 나오면 훅을 early return 뒤에 두었다는 뜻이다.**
 Run: `npm run build` → 성공.
 
-- [ ] **Step 4: Drive the accordion in a real browser**
+- [x] **Step 4: Drive the accordion in a real browser**
 
 `npm run dev` 로 서버를 띄우고 `http://localhost:5173/` 에서 "주간" 탭을 연 뒤, 콘솔에서 아래를 실행한다:
 
@@ -463,7 +463,7 @@ Expected: 처음 0개 → 1개 → `aria-expanded="true"` → 구간 4개가 `�
 
 확인이 끝나면 dev 서버를 종료한다. 콘솔 출력과 `console.table` 결과를 리포트에 붙인다.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/components/WeeklyForecast.jsx src/App.css
@@ -483,13 +483,13 @@ git commit -m "feat: expand a weekly row to its six-hour rain outlook"
 - Consumes: Task 1-2의 모든 변경.
 - Produces: `android/app/build/outputs/apk/release/app-release.apk` — 서명된 릴리스 APK.
 
-- [ ] **Step 1: Verify the full gate set**
+- [x] **Step 1: Verify the full gate set**
 
 Run: `npm run test:run` → 87개 통과.
 Run: `npm run lint` → 에러 2건.
 Run: `npm run build` → 성공.
 
-- [ ] **Step 2: Check the today tab did not regress**
+- [x] **Step 2: Check the today tab did not regress**
 
 주간 탭만 바꿨지만 같은 화면 안에 있으므로 한 번 본다. `npm run dev` 후 "오늘" 탭에서 확인한다:
 
@@ -500,7 +500,7 @@ Run: `npm run build` → 성공.
 
 확인 후 dev 서버를 종료한다.
 
-- [ ] **Step 3: Build and sign**
+- [x] **Step 3: Build and sign**
 
 ```bash
 npm run build
@@ -510,7 +510,7 @@ cd android && ./gradlew assembleRelease --no-daemon
 
 Expected: `BUILD SUCCESSFUL`. 서명은 `android/keystore.properties`(gitignore 대상, 로컬에 존재)에서 읽는다.
 
-- [ ] **Step 4: Verify the APK**
+- [x] **Step 4: Verify the APK**
 
 ```bash
 "$LOCALAPPDATA/Android/Sdk/build-tools/36.1.0/apksigner.bat" verify --print-certs \
@@ -527,7 +527,7 @@ grep -c "막대는 그 날의 최저" android/app/src/main/assets/public/assets/
 
 Expected: 1 이상.
 
-- [ ] **Step 5: Mark the plan complete and commit**
+- [x] **Step 5: Mark the plan complete and commit**
 
 ```bash
 sed -i 's/^- \[ \] \*\*Step/- [x] **Step/' docs/superpowers/plans/2026-08-25-weekly-tab.md
