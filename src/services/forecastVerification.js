@@ -1,20 +1,19 @@
-export const RAIN_FORECAST_PROB_THRESHOLD = 40;
-export const RAIN_ACTUAL_TOTAL_MM_THRESHOLD = 0.5;
+export const RAIN_TOTAL_MM_THRESHOLD = 0.5;
 export const TEMP_MAE_GOOD_THRESHOLD = 2.0;
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
 /**
- * @param {{ snapshotPoints: Array<{temp:number, prob:number}>, actualPoints: Array<{temp:number, prob:number, precip:number}> }} args
+ * @param {{ snapshotPoints: Array<{temp:number, precip:number}>, actualPoints: Array<{temp:number, precip:number}> }} args
  * @returns {{
  *  tempMae: number,
- *  maxProb: number,
+ *  forecastPrecip: number,
  *  totalPrecip: number,
  *  isTempGood: boolean,
  *  rainStatus: 'accurate'|'missed'|'false_alarm',
  *  rainLabel: string,
  *  tempLabel: string
- * }}
+ * } | null}
  */
 export const computeVerification = ({ snapshotPoints, actualPoints }) => {
     if (!Array.isArray(snapshotPoints) || !Array.isArray(actualPoints) || snapshotPoints.length === 0 || actualPoints.length === 0) {
@@ -23,23 +22,23 @@ export const computeVerification = ({ snapshotPoints, actualPoints }) => {
 
     const len = Math.min(snapshotPoints.length, actualPoints.length);
     let absTempSum = 0;
-    let maxProb = 0;
+    let forecastPrecip = 0;
     let totalPrecip = 0;
 
     for (let i = 0; i < len; i++) {
         const s = snapshotPoints[i];
         const a = actualPoints[i];
         absTempSum += Math.abs((s?.temp ?? 0) - (a?.temp ?? 0));
-        maxProb = Math.max(maxProb, Number(a?.prob ?? 0));
+        forecastPrecip += Number(s?.precip ?? 0);
         totalPrecip += Number(a?.precip ?? 0);
     }
 
     const tempMae = round1(absTempSum / len);
-    const totalPrecipFixed = round1(totalPrecip);
     const isTempGood = tempMae <= TEMP_MAE_GOOD_THRESHOLD;
 
-    const hasRainForecast = maxProb >= RAIN_FORECAST_PROB_THRESHOLD;
-    const hasRealRain = totalPrecip >= RAIN_ACTUAL_TOTAL_MM_THRESHOLD;
+    // 예보와 실제를 같은 단위·같은 임계값으로 비교한다
+    const hasRainForecast = forecastPrecip >= RAIN_TOTAL_MM_THRESHOLD;
+    const hasRealRain = totalPrecip >= RAIN_TOTAL_MM_THRESHOLD;
 
     /** @type {'accurate'|'missed'|'false_alarm'} */
     let rainStatus = 'accurate';
@@ -56,8 +55,8 @@ export const computeVerification = ({ snapshotPoints, actualPoints }) => {
 
     return {
         tempMae,
-        maxProb: Math.round(maxProb),
-        totalPrecip: totalPrecipFixed,
+        forecastPrecip: round1(forecastPrecip),
+        totalPrecip: round1(totalPrecip),
         isTempGood,
         rainStatus,
         rainLabel,

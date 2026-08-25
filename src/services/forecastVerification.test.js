@@ -2,28 +2,62 @@ import { describe, expect, it } from 'vitest';
 import { alignPointsForVerification, computeVerification } from './forecastVerification';
 
 describe('computeVerification', () => {
-    it('marks accurate when no rain forecast and no rain happened', () => {
+    it('marks accurate when neither forecast nor reality had rain', () => {
         const res = computeVerification({
-            snapshotPoints: [{ temp: 10, prob: 0 }],
+            snapshotPoints: [{ temp: 10, prob: 0, precip: 0 }],
             actualPoints: [{ temp: 11, prob: 0, precip: 0 }]
         });
         expect(res.rainStatus).toBe('accurate');
+        expect(res.rainLabel).toBe('예보대로 맑았어요.');
     });
 
-    it('marks missed when rain happened but max prob below threshold', () => {
+    it('marks accurate when both forecast and reality had rain', () => {
         const res = computeVerification({
-            snapshotPoints: [{ temp: 10, prob: 0 }],
+            snapshotPoints: [{ temp: 10, prob: 0, precip: 3.0 }],
+            actualPoints: [{ temp: 10, prob: 0, precip: 4.0 }]
+        });
+        expect(res.rainStatus).toBe('accurate');
+        expect(res.rainLabel).toBe('예보대로 비가 내렸어요.');
+    });
+
+    it('marks missed when rain happened but the forecast had none', () => {
+        const res = computeVerification({
+            snapshotPoints: [{ temp: 10, prob: 0, precip: 0 }],
             actualPoints: [{ temp: 10, prob: 0, precip: 1.0 }]
         });
         expect(res.rainStatus).toBe('missed');
     });
 
-    it('marks false alarm when rain forecast but no rain happened', () => {
+    it('marks false alarm when the forecast had rain but reality did not', () => {
         const res = computeVerification({
-            snapshotPoints: [{ temp: 10, prob: 0 }],
-            actualPoints: [{ temp: 10, prob: 80, precip: 0 }]
+            snapshotPoints: [{ temp: 10, prob: 0, precip: 2.0 }],
+            actualPoints: [{ temp: 10, prob: 0, precip: 0 }]
         });
         expect(res.rainStatus).toBe('false_alarm');
+    });
+
+    it('reads the forecast total from the snapshot, not the actuals', () => {
+        const res = computeVerification({
+            snapshotPoints: [{ temp: 10, prob: 0, precip: 1.5 }, { temp: 10, prob: 0, precip: 2.0 }],
+            actualPoints: [{ temp: 10, prob: 99, precip: 0.25 }, { temp: 10, prob: 99, precip: 0.25 }]
+        });
+        expect(res.forecastPrecip).toBe(3.5);
+        expect(res.totalPrecip).toBe(0.5);
+        expect(res.maxProb).toBeUndefined();
+    });
+
+    it('ignores probability entirely when deciding rain status', () => {
+        // 실제값 prob이 100%여도 강수량이 없으면 비가 온 것으로 치지 않는다
+        const res = computeVerification({
+            snapshotPoints: [{ temp: 10, prob: 0, precip: 0 }],
+            actualPoints: [{ temp: 10, prob: 100, precip: 0 }]
+        });
+        expect(res.rainStatus).toBe('accurate');
+    });
+
+    it('returns null for empty input', () => {
+        expect(computeVerification({ snapshotPoints: [], actualPoints: [] })).toBeNull();
+        expect(computeVerification({ snapshotPoints: null, actualPoints: [] })).toBeNull();
     });
 });
 
