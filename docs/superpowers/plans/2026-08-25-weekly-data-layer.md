@@ -38,7 +38,7 @@
   - `BUCKET_LABELS` — `['새벽', '오전', '오후', '밤']` (export)
   - `buildPrecipBuckets(hourlyProbs)` → `Array<{label: string, prob: number}>` 길이 4, 또는 `null`. `hourlyProbs`가 배열이 아니거나 길이가 24 미만이면 `null`. Task 2의 `fetchDailyForecast`가 이것을 호출한다.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `src/services/weeklyDetail.test.js` 생성:
 
@@ -91,12 +91,12 @@ describe('buildPrecipBuckets', () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/services/weeklyDetail.test.js`
 Expected: FAIL — `weeklyDetail.js` 모듈이 없어 import 에러가 난다.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `src/services/weeklyDetail.js` 생성:
 
@@ -129,13 +129,13 @@ export const buildPrecipBuckets = (hourlyProbs) => {
 };
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/services/weeklyDetail.test.js` → 전체 PASS.
 Run: `npm run test:run` → 전체 PASS.
 Run: `npm run lint` → 에러 2건 (기준선 유지).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/services/weeklyDetail.js src/services/weeklyDetail.test.js
@@ -158,7 +158,7 @@ git commit -m "feat: aggregate hourly precipitation probability into six-hour bu
   - `hourlyTemps: number[] | null` — 그 날 00시부터 23시까지 24개, 소수 1자리 반올림
   - `precipBuckets: Array<{label: string, prob: number}> | null` — 길이 4
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `src/services/weatherService.test.js`의 `describe('fetchDailyForecast', ...)` 블록 안, 마지막 케이스 뒤이자 블록을 닫는 `});` 앞에 추가한다. (이 블록에는 이미 `makeDaily`와 `mockFetch` 헬퍼가 정의돼 있으므로 그대로 쓴다.)
 
@@ -246,12 +246,12 @@ git commit -m "feat: aggregate hourly precipitation probability into six-hour bu
     });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/services/weatherService.test.js`
 Expected: FAIL — URL에 `hourly=`가 없고, 반환 객체에 `hourlyTemps`·`precipBuckets`가 없어 `undefined`가 나온다. 마지막 두 케이스(누락·짧음)는 `undefined`가 `null`이 아니므로 역시 실패한다.
 
-- [ ] **Step 3: Import the bucket builder**
+- [x] **Step 3: Import the bucket builder**
 
 `src/services/weatherService.js` 파일 맨 위, 기존 import가 없다면 첫 줄에 추가한다:
 
@@ -259,7 +259,7 @@ Expected: FAIL — URL에 `hourly=`가 없고, 반환 객체에 `hourlyTemps`·`
 import { buildPrecipBuckets } from './weeklyDetail';
 ```
 
-- [ ] **Step 4: Add hourly to the request URL**
+- [x] **Step 4: Add hourly to the request URL**
 
 `src/services/weatherService.js:245`의 URL을 교체한다. `daily=`와 `timezone=` 사이에 `hourly=`를 넣는다:
 
@@ -267,7 +267,7 @@ import { buildPrecipBuckets } from './weeklyDetail';
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,precipitation_probability&timezone=Asia%2FSeoul&forecast_days=7`;
 ```
 
-- [ ] **Step 5: Attach the per-day slices**
+- [x] **Step 5: Attach the per-day slices**
 
 `src/services/weatherService.js`에서 `sameLength` 검사 뒤(256행 다음)에 hourly 검증을 추가한다:
 
@@ -308,13 +308,13 @@ import { buildPrecipBuckets } from './weeklyDetail';
         });
 ```
 
-- [ ] **Step 6: Run tests to verify they pass**
+- [x] **Step 6: Run tests to verify they pass**
 
 Run: `npx vitest run src/services/weatherService.test.js` → 전체 PASS.
 Run: `npm run test:run` → 전체 PASS (기존 주간 예보·검증 테스트에 회귀 없음).
 Run: `npm run lint` → 에러 2건 (기준선 유지).
 
-- [ ] **Step 7: Verify against the live API**
+- [x] **Step 7: Verify against the live API**
 
 목 데이터만으로는 실제 응답 모양을 확인할 수 없다. 실제 호출로 한 번 확인한다:
 
@@ -332,7 +332,7 @@ console.log('prob nulls :', d.hourly.precipitation_probability.filter(v => v ===
 
 Expected: `daily 길이 7`, `hourly 길이 168`, null 0개, 응답 크기 6KB 미만.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src/services/weatherService.js src/services/weatherService.test.js
@@ -353,7 +353,7 @@ git commit -m "feat: fetch hourly detail alongside the daily forecast in one req
 - Consumes: 없음.
 - Produces: `buildRangeAxis(days)` → `{domainMin: number, domainMax: number, bars: Array<{left: number, width: number}>} | null`. `bars`는 입력 `days`와 같은 순서·같은 길이다. 2단계의 `WeeklyForecast`가 이것을 소비한다.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `src/services/weeklyDetail.test.js` 파일 끝에 추가한다 (파일 맨 위 import에 `buildRangeAxis`를 더한다):
 
@@ -423,12 +423,12 @@ describe('buildRangeAxis', () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/services/weeklyDetail.test.js`
 Expected: FAIL — `buildRangeAxis`가 export되지 않아 `is not a function` 에러가 난다.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `src/services/weeklyDetail.js` 파일 끝에 추가한다:
 
@@ -465,13 +465,13 @@ export const buildRangeAxis = (days) => {
 };
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/services/weeklyDetail.test.js` → 전체 PASS.
 Run: `npm run test:run` → 전체 PASS.
 Run: `npm run lint` → 에러 2건 (기준선 유지).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/services/weeklyDetail.js src/services/weeklyDetail.test.js
@@ -491,13 +491,13 @@ git commit -m "feat: compute a shared temperature axis for the weekly range bars
 - Consumes: Task 1-3의 모든 결과.
 - Produces: 없음.
 
-- [ ] **Step 1: Verify the gates**
+- [x] **Step 1: Verify the gates**
 
 Run: `npm run test:run` → 전체 PASS.
 Run: `npm run lint` → 에러 2건 (기준선).
 Run: `npm run build` → 성공.
 
-- [ ] **Step 2: Run the real pipeline end to end**
+- [x] **Step 2: Run the real pipeline end to end**
 
 목 데이터가 아니라 실제 응답으로 두 파생 필드가 만들어지는지 확인한다. 임시 테스트 파일을 만들어 실행하고 지운다:
 
@@ -542,12 +542,12 @@ rm src/services/__live_tmp.test.js
 
 Expected: 7일 모두 `hourlyTemps` 24개·`precipBuckets` 4개, 모든 막대가 트랙 안. 확인 후 임시 파일을 반드시 지운다.
 
-- [ ] **Step 3: Confirm the temp file is gone and the suite is clean**
+- [x] **Step 3: Confirm the temp file is gone and the suite is clean**
 
 Run: `git status --short` → `src/services/__live_tmp.test.js`가 보이지 않아야 한다.
 Run: `npm run test:run` → 전체 PASS.
 
-- [ ] **Step 4: Mark the plan complete and commit**
+- [x] **Step 4: Mark the plan complete and commit**
 
 ```bash
 sed -i 's/^- \[ \] \*\*Step/- [x] **Step/' docs/superpowers/plans/2026-08-25-weekly-data-layer.md
