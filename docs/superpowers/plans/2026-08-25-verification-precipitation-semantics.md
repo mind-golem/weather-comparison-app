@@ -36,7 +36,7 @@
 - Consumes: 없음 (기존 `fetchWeatherByCoords` 내부 변경).
 - Produces: `weatherData.todayByHalfHour[].precip` / `weatherData.yesterdayByHalfHour[].precip` — 해당 30분 구간의 누적 강수량(mm). 48개 합이 일강수량과 일치한다. Task 3의 `computeVerification`이 이 값을 합산한다.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `src/services/weatherService.test.js` 파일 끝에 추가:
 
@@ -119,12 +119,12 @@ describe('processWeatherData precipitation accumulation', () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/services/weatherService.test.js`
 Expected: FAIL — 첫 두 케이스가 실패한다. `precip`이 합산되지 않아 첫 포인트는 `1`이 아니라 `0`(=m[0])이고, 총합은 96이 아니라 48이다. 세 번째 케이스(temp)는 이미 통과한다 — 회귀 가드로 유지한다.
 
-- [ ] **Step 3: Implement the accumulation**
+- [x] **Step 3: Implement the accumulation**
 
 `src/services/weatherService.js:175`의 `precip` 한 줄을 바꾼다:
 
@@ -134,13 +134,13 @@ Expected: FAIL — 첫 두 케이스가 실패한다. `precip`이 합산되지 �
 
 같은 `result.push({...})` 블록의 다른 필드(`temp`, `feelsLike`, `wind`, `icon`, `condition`, `prob`, `displayTime`, `fullTime`)는 순간값이거나 시각 정보이므로 변경하지 않는다.
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/services/weatherService.test.js` → 전체 PASS.
 Run: `npm run test:run` → 전체 PASS (기존 `todayByHalfHour` 길이·구조 테스트에 회귀 없음).
 Run: `npx eslint src` → 에러 8건 (기준선 유지).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/services/weatherService.js src/services/weatherService.test.js
@@ -161,7 +161,7 @@ git commit -m "fix: sum adjacent 15-minute intervals so precipitation totals are
 - Consumes: 없음.
 - Produces: `alignPointsForVerification(snapshotPoints, actualPoints): {snapshotPoints: Array, actualPoints: Array} | null` — 두 배열의 길이가 같고 같은 인덱스가 같은 시각을 가리킨다. 30분 스냅샷(길이 > 24)은 두 배열을 그대로 통과시킨다. 1시간 스냅샷은 실제값을 시간 버킷으로 리샘플하되 `temp`는 정시값, `precip`은 합계, `prob`은 최대값으로 만든다. 배열이 아니면 `null`. Task 3의 `computeVerification`이 이 결과를 받는다.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `src/services/forecastVerification.test.js`의 `describe('alignPointsForVerification', ...)` 블록 **전체를** 아래로 교체한다 (기존 `makePoints` 헬퍼와 3개 케이스가 모두 대체된다):
 
@@ -229,12 +229,12 @@ describe('alignPointsForVerification', () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/services/forecastVerification.test.js`
 Expected: FAIL — `sums precipitation into the hourly bucket`(현재는 `:00` 항목만 남아 총합 24), `takes the max probability within each hour`(현재는 원본 항목을 그대로 통과시켜 10), `drops snapshot points that have no matching actual hour`(현재는 스냅샷을 24개 그대로 반환)가 실패한다.
 
-- [ ] **Step 3: Replace the filter with a resampler**
+- [x] **Step 3: Replace the filter with a resampler**
 
 `src/services/forecastVerification.js`의 `alignPointsForVerification` 함수와 그 JSDoc 블록 전체를 아래로 교체한다:
 
@@ -287,13 +287,13 @@ export const alignPointsForVerification = (snapshotPoints, actualPoints) => {
 };
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/services/forecastVerification.test.js` → 전체 PASS.
 Run: `npm run test:run` → 전체 PASS.
 Run: `npx eslint src` → 에러 8건 (기준선 유지).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/services/forecastVerification.js src/services/forecastVerification.test.js
@@ -315,7 +315,7 @@ git commit -m "fix: resample actuals to snapshot resolution instead of dropping 
 - Consumes: Task 2의 `alignPointsForVerification` 결과 (길이가 같고 인덱스가 짝지어진 두 배열).
 - Produces: `computeVerification({snapshotPoints, actualPoints})` 반환 객체에서 `maxProb`이 사라지고 `forecastPrecip: number`(스냅샷 강수량 총합, 소수 1자리)가 추가된다. 나머지 필드(`tempMae`, `totalPrecip`, `isTempGood`, `rainStatus`, `rainLabel`, `tempLabel`)는 이름·타입 그대로다. `RAIN_TOTAL_MM_THRESHOLD`가 `RAIN_ACTUAL_TOTAL_MM_THRESHOLD`를 대체하고, `RAIN_FORECAST_PROB_THRESHOLD`는 사라진다.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `src/services/forecastVerification.test.js`의 `describe('computeVerification', ...)` 블록 **전체를** 아래로 교체한다 (기존 3개 케이스가 대체된다):
 
@@ -381,12 +381,12 @@ describe('computeVerification', () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/services/forecastVerification.test.js`
 Expected: FAIL — `marks accurate when both...`(현재는 실제값 prob 0이라 `missed`), `marks false alarm...`(현재는 예보 prob을 안 보므로 `accurate`), `reads the forecast total from the snapshot`(`forecastPrecip`이 `undefined`, `maxProb`이 존재)가 실패한다.
 
-- [ ] **Step 3: Rewrite the thresholds and the compute function**
+- [x] **Step 3: Rewrite the thresholds and the compute function**
 
 `src/services/forecastVerification.js`의 1-3행 상수를 교체한다:
 
@@ -462,7 +462,7 @@ export const computeVerification = ({ snapshotPoints, actualPoints }) => {
 };
 ```
 
-- [ ] **Step 4: Update the card to compare like with like**
+- [x] **Step 4: Update the card to compare like with like**
 
 `src/components/ForecastVerification.jsx`에서 강수 카드 좌측 항목을 바꾼다. 아래 블록을
 
@@ -484,14 +484,14 @@ export const computeVerification = ({ snapshotPoints, actualPoints }) => {
 
 같은 카드의 우측 항목(`실제 기록` / `{result.totalPrecip}mm`)과 나머지 렌더 로직은 변경하지 않는다.
 
-- [ ] **Step 5: Run tests to verify they pass**
+- [x] **Step 5: Run tests to verify they pass**
 
 Run: `npx vitest run src/services/forecastVerification.test.js` → 전체 PASS.
 Run: `npm run test:run` → 전체 PASS.
 Run: `npx eslint src` → 에러 8건 (기준선 유지).
 Run: `grep -rn "maxProb\|RAIN_FORECAST_PROB_THRESHOLD\|RAIN_ACTUAL_TOTAL_MM_THRESHOLD" src/` → 결과 없음 (남은 참조가 없는지 확인).
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/services/forecastVerification.js src/services/forecastVerification.test.js src/components/ForecastVerification.jsx
@@ -513,7 +513,7 @@ git commit -m "fix: verify rain against the forecast snapshot instead of the act
 - Consumes: 없음.
 - Produces: 없음 (내부 상수와 빌드 설정 변경). `getSnapshot`·`readAll`의 시그니처와 동작은 그대로이며, 버전 검사 로직도 이미 존재하므로 코드 변경 없이 상수만 올린다.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `src/services/forecastSnapshotStore.test.js`에서 마지막 케이스(`omits source field when not provided (legacy call shape)`) 뒤, 블록을 닫는 `});` 앞에 추가한다:
 
@@ -543,12 +543,12 @@ git commit -m "fix: verify rain against the forecast snapshot instead of the act
     });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/services/forecastSnapshotStore.test.js`
 Expected: FAIL — `writes snapshots at schema version 2`가 실패한다 (현재 1로 기록됨). `ignores snapshots written under schema version 1`은 현재도 통과할 수 있다 — 버전을 올린 뒤에도 통과해야 하는 회귀 가드로 유지한다.
 
-- [ ] **Step 3: Bump the schema version**
+- [x] **Step 3: Bump the schema version**
 
 `src/services/forecastSnapshotStore.js:2`:
 
@@ -558,7 +558,7 @@ const SNAPSHOT_SCHEMA_VERSION = 2;
 
 다른 변경은 없다. `readAll`(42행)과 `getSnapshot`(103행)의 버전 검사가 구버전을 자동으로 걸러낸다. localStorage 키 이름(`FORECAST_SNAPSHOTS_V1`)은 바꾸지 않는다 — 버전은 envelope 안의 필드로 관리한다.
 
-- [ ] **Step 4: Ignore Android build output in lint**
+- [x] **Step 4: Ignore Android build output in lint**
 
 `eslint.config.js`의 `globalIgnores` 줄을 바꾼다:
 
@@ -566,13 +566,13 @@ const SNAPSHOT_SCHEMA_VERSION = 2;
   globalIgnores(['dist', 'android']),
 ```
 
-- [ ] **Step 5: Run tests and lint to verify**
+- [x] **Step 5: Run tests and lint to verify**
 
 Run: `npx vitest run src/services/forecastSnapshotStore.test.js` → 전체 PASS.
 Run: `npm run test:run` → 전체 PASS.
 Run: `npm run lint` → **에러 8건** (`SmartTimeline.jsx` 6건, `WeatherGraph.jsx` 2건만 남는다. 334건의 `android/app/build/` 산출물 에러가 사라지는지 확인한다.)
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/services/forecastSnapshotStore.js src/services/forecastSnapshotStore.test.js eslint.config.js
@@ -592,13 +592,13 @@ git commit -m "chore: bump snapshot schema to v2 and stop linting Android build 
 - Consumes: Task 1-4의 모든 변경.
 - Produces: `android/app/build/outputs/apk/release/app-release.apk` — 서명된 릴리스 APK.
 
-- [ ] **Step 1: Verify the full gate set**
+- [x] **Step 1: Verify the full gate set**
 
 Run: `npm run test:run` → 전체 PASS.
 Run: `npm run lint` → 에러 8건 (기준선).
 Run: `npm run build` → 성공.
 
-- [ ] **Step 2: Verify in the running app**
+- [x] **Step 2: Verify in the running app**
 
 Run: `npm run dev`
 
@@ -612,7 +612,7 @@ Run: `npm run dev`
 
 확인이 끝나면 dev 서버를 종료한다.
 
-- [ ] **Step 3: Build and sign the release APK**
+- [x] **Step 3: Build and sign the release APK**
 
 ```bash
 npm run build
@@ -622,7 +622,7 @@ cd android && ./gradlew assembleRelease --no-daemon
 
 Expected: `BUILD SUCCESSFUL`. 서명은 `android/keystore.properties`(gitignore 대상, 로컬에 존재)에서 읽는다.
 
-- [ ] **Step 4: Verify the APK is signed**
+- [x] **Step 4: Verify the APK is signed**
 
 ```bash
 "$LOCALAPPDATA/Android/Sdk/build-tools/36.1.0/apksigner.bat" verify --print-certs \
@@ -631,7 +631,7 @@ Expected: `BUILD SUCCESSFUL`. 서명은 `android/keystore.properties`(gitignore 
 
 Expected: `Signer #1 certificate DN: CN=jh.kang, OU=mindgolem, O=mindgolem, L=bundang, ST=seongnam, C=82`
 
-- [ ] **Step 5: Confirm the fixes are in the bundle**
+- [x] **Step 5: Confirm the fixes are in the bundle**
 
 ```bash
 grep -c "forecastPrecip\|예보대로 비가 내렸어요" android/app/src/main/assets/public/assets/*.js
@@ -639,7 +639,7 @@ grep -c "forecastPrecip\|예보대로 비가 내렸어요" android/app/src/main/
 
 Expected: 1 이상 (번들이 최소화되어 변수명은 바뀌지만 한글 문자열은 남는다).
 
-- [ ] **Step 6: Mark the plan complete and commit**
+- [x] **Step 6: Mark the plan complete and commit**
 
 ```bash
 sed -i 's/^- \[ \] \*\*Step/- [x] **Step/' docs/superpowers/plans/2026-08-25-verification-precipitation-semantics.md
