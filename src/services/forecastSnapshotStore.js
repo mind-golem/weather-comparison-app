@@ -1,5 +1,5 @@
 const SNAPSHOT_KEY = 'FORECAST_SNAPSHOTS_V1';
-const SNAPSHOT_SCHEMA_VERSION = 1;
+const SNAPSHOT_SCHEMA_VERSION = 2;
 
 /**
  * @typedef {Object} SnapshotPoint
