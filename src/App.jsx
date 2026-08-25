@@ -10,6 +10,7 @@ import WeeklyForecast from './components/WeeklyForecast';
 import { useForecastVerification } from './hooks/useForecastVerification';
 import { useLocation } from './hooks/useLocation';
 import { useWeatherData } from './hooks/useWeatherData';
+import { buildComparisonSeries } from './services/weeklyDetail';
 
 function App() {
     const [showLocationModal, setShowLocationModal] = useState(false);
@@ -68,6 +69,15 @@ function App() {
     }, [currentHourIndex, weatherData]);
 
     const verificationSnapshot = useForecastVerification(weatherData);
+
+    // 오늘 탭 그래프는 days를 쓰지 않지만(index 0 분기는 반나절 배열만 본다)
+    // 함수가 days[index]의 존재를 확인하므로 빈 객체 하나로 충분하다.
+    const todayVsYesterday = buildComparisonSeries({
+        days: weatherData?.dailyForecast ?? [{}],
+        index: 0,
+        todayByHalfHour: weatherData?.todayByHalfHour,
+        yesterdayByHalfHour: weatherData?.yesterdayByHalfHour
+    });
 
     return (
         <div className="app-container">
@@ -135,9 +145,10 @@ function App() {
                                 {showGraph && (
                                     <div id="weather-graph-content">
                                         <WeatherGraph
-                                            today={weatherData?.todayByHalfHour}
-                                            yesterday={weatherData?.yesterdayByHalfHour}
-                                            currentIndex={currentHourIndex}
+                                            title="24시간 기온 비교"
+                                            series={todayVsYesterday?.series}
+                                            timeLabels={todayVsYesterday?.timeLabels}
+                                            markerIndex={currentHourIndex}
                                         />
                                     </div>
                                 )}

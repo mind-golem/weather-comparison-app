@@ -578,6 +578,42 @@ body {
     opacity: 0.85;
 }
 
+.graph-readout {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 10px;
+    min-height: 40px;
+}
+
+.graph-readout-time {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    opacity: 0.5;
+}
+
+.graph-readout-values {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.graph-readout-primary {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.graph-readout-secondary {
+    font-size: 0.8rem;
+    opacity: 0.65;
+}
+
+.graph-readout-delta {
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
 .legend {
     display: flex;
     gap: 12px;
