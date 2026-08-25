@@ -1,176 +1,199 @@
-import React, { useState, useRef } from 'react';
+import { useRef, useState } from 'react';
 
-const WeatherGraph = ({ today, yesterday, currentIndex }) => {
-    if (!today || !yesterday) return null;
+const WIDTH = 1000;
+const HEIGHT = 320;
+const PAD_X = 46;
+const PAD_TOP = 22;
+const PAD_BOTTOM = 44;
+const GRID_STEP = 5; // 격자선 간격 (°)
 
+const PRIMARY = '#4facfe';
+const SECONDARY = '#94a3b8';
+const WARM = '#ff8a80';
+const COOL = '#64b5f6';
+
+const round1 = (n) => Math.round(n * 10) / 10;
+
+const WeatherGraph = ({ series, timeLabels, markerIndex = null, title }) => {
+    // 훅은 early return보다 먼저.
     const [hoverIndex, setHoverIndex] = useState(null);
     const svgRef = useRef(null);
 
-    // 24시간치 데이터 (48개 포인트)
-    const dataPoints = 48;
-    const width = 1000; // SVG 내부 좌표계 너비
-    const height = 300; // SVG 내부 좌표계 높이
-    const padding = 40;
+    const usable =
+        Array.isArray(series) &&
+        series.length === 2 &&
+        series.every((s) => Array.isArray(s?.points) && s.points.length > 0);
+    if (!usable) return null;
 
-    // 데이터 슬라이싱 (그래프 범위를 벗어나지 않도록 제한)
-    const limitedToday = today.slice(0, dataPoints);
-    const limitedYesterday = yesterday.slice(0, dataPoints);
+    // 포인트 개수는 계열에서 나온다 — 48이든 24든 같은 코드로 그려진다.
+    const count = Math.min(series[0].points.length, series[1].points.length);
+    if (count < 2) return null;
 
-    // 1. Min/Max 기온 구하기 (Y축 스케일링용)
-    const allTemps = [
-        ...limitedToday.map(d => d.temp),
-        ...limitedYesterday.map(d => d.temp)
-    ];
-    const minTemp = Math.min(...allTemps) - 2;
-    const maxTemp = Math.max(...allTemps) + 2;
-    const tempRange = maxTemp - minTemp;
+    const values = [...series[0].points.slice(0, count), ...series[1].points.slice(0, count)];
+    const lo = Math.min(...values) - 2;
+    const hi = Math.max(...values) + 2;
+    const span = hi - lo;
 
-    // 2. 좌표 변환 함수
-    const getX = (index) => (index / (dataPoints - 1)) * (width - (padding * 2)) + padding;
-    const getY = (temp) => height - padding - ((temp - minTemp) / tempRange) * (height - (padding * 2));
+    const getX = (i) => PAD_X + (i / (count - 1)) * (WIDTH - PAD_X * 2);
+    const getY = (t) => HEIGHT - PAD_BOTTOM - ((t - lo) / span) * (HEIGHT - PAD_TOP - PAD_BOTTOM);
+    const toPath = (points) =>
+        points
+            .slice(0, count)
+            .map((t, i) => `${i === 0 ? 'M' : 'L'} ${getX(i)} ${getY(t)}`)
+            .join(' ');
 
-    // 3. 패스(Path) 데이터 생성
-    const createPath = (data) => {
-        return data.map((d, i) => {
-            const x = getX(i);
-            const y = getY(d.temp);
-            return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
-        }).join(' ');
-    };
+    // 5°의 배수 중 범위 안에 드는 값에 격자선을 긋는다
+    const gridLines = [];
+    for (let t = Math.ceil(lo / GRID_STEP) * GRID_STEP; t <= hi; t += GRID_STEP) gridLines.push(t);
 
-    const todayPath = createPath(limitedToday);
-    const yesterdayPath = createPath(limitedYesterday);
+    // x축 라벨은 0%, 25%, 50%, 75%, 100% 위치 다섯 곳
+    const labelIdx = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * (count - 1)));
 
-    // 현재 시간 마커 위치
-    const currentX = getX(currentIndex);
+    const readIndex =
+        hoverIndex ?? (markerIndex != null && markerIndex >= 0 && markerIndex < count ? markerIndex : count - 1);
+    const primaryValue = series[0].points[readIndex];
+    const secondaryValue = series[1].points[readIndex];
+    const delta = primaryValue - secondaryValue;
 
-    // 인터랙션 핸들러
-    const handlePointerMove = (e) => {
+    const pick = (e) => {
         if (!svgRef.current) return;
         const rect = svgRef.current.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-
-        // SVG 내부 좌표계로 변환 (viewBox scale 고려)
-        const scaleX = width / rect.width;
-        const svgX = (clientX - rect.left) * scaleX;
-
-        // 패딩 제외한 실제 그래프 영역 내에서의 비율 계산
-        const graphWidth = width - (padding * 2);
-        let relativeX = svgX - padding;
-
-        // 범위 제한
-        if (relativeX < 0) relativeX = 0;
-        if (relativeX > graphWidth) relativeX = graphWidth;
-
-        // 가장 가까운 인덱스 찾기
-        const index = Math.round((relativeX / graphWidth) * (dataPoints - 1));
-        setHoverIndex(index);
+        const svgX = (clientX - rect.left) * (WIDTH / rect.width);
+        const inner = WIDTH - PAD_X * 2;
+        let rel = svgX - PAD_X;
+        if (rel < 0) rel = 0;
+        if (rel > inner) rel = inner;
+        setHoverIndex(Math.round((rel / inner) * (count - 1)));
     };
 
-    const handlePointerLeave = () => {
-        setHoverIndex(null);
-    };
-
-    const activeIndex = hoverIndex !== null ? hoverIndex : null;
+    const clear = () => setHoverIndex(null);
 
     return (
         <div className="graph-container fade-in">
-            <h3 className="graph-title">24시간 기온 비교</h3>
-            <div className="legend">
-                <span className="legend-item"><span className="dot blue"></span>오늘</span>
-                <span className="legend-item"><span className="dot gray"></span>어제</span>
+            {title && <h3 className="graph-title">{title}</h3>}
+
+            {/* 판독부는 그래프 밖 고정 위치에 둔다 — 폰에서 툴팁은 손가락에 가린다 */}
+            <div className="graph-readout">
+                <span className="graph-readout-time">{timeLabels?.[readIndex] ?? ''}</span>
+                <span className="graph-readout-values">
+                    <span className="graph-readout-primary">{round1(primaryValue)}°</span>
+                    <span className="graph-readout-secondary">
+                        {series[1].label} {round1(secondaryValue)}°
+                    </span>
+                    <span className="graph-readout-delta" style={{ color: delta >= 0 ? WARM : COOL }}>
+                        {delta >= 0 ? '+' : '−'}
+                        {round1(Math.abs(delta))}°
+                    </span>
+                </span>
             </div>
 
-            <div className="svg-wrapper"
+            <div
+                className="svg-wrapper"
                 ref={svgRef}
-                onPointerMove={handlePointerMove}
-                onPointerLeave={handlePointerLeave}
-                onTouchMove={handlePointerMove}
-                onTouchEnd={handlePointerLeave}
+                onPointerMove={pick}
+                onPointerLeave={clear}
+                onTouchMove={pick}
+                onTouchEnd={clear}
             >
-                <svg viewBox={`0 0 ${width} ${height}`} className="weather-svg">
-                    {/* 터치/마우스 이벤트를 위한 투명 레이어 */}
-                    <rect width={width} height={height} fill="transparent" />
+                <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="weather-svg">
+                    <rect width={WIDTH} height={HEIGHT} fill="transparent" />
 
-                    {/* 어제 그래프 (회색 점선) */}
+                    {gridLines.map((t) => (
+                        <g key={`grid-${t}`}>
+                            <line
+                                x1={PAD_X}
+                                x2={WIDTH - PAD_X}
+                                y1={getY(t)}
+                                y2={getY(t)}
+                                stroke="rgba(255,255,255,0.08)"
+                                strokeWidth="2"
+                            />
+                            <text x="6" y={getY(t) - 6} fill="rgba(255,255,255,0.4)" fontSize="20">
+                                {t}°
+                            </text>
+                        </g>
+                    ))}
+
+                    {labelIdx.map((i) => (
+                        <text
+                            key={`xlab-${i}`}
+                            x={getX(i)}
+                            y={HEIGHT - 12}
+                            fill="rgba(255,255,255,0.4)"
+                            fontSize="20"
+                            textAnchor="middle"
+                        >
+                            {timeLabels?.[i] ?? ''}
+                        </text>
+                    ))}
+
                     <path
-                        d={yesterdayPath}
-                        fill="none"
-                        stroke="#94a3b8"
-                        strokeWidth="4"
-                        strokeDasharray="8 8"
-                        opacity="0.6"
+                        d={`${toPath(series[0].points)} L ${getX(count - 1)} ${HEIGHT - PAD_BOTTOM} L ${getX(0)} ${HEIGHT - PAD_BOTTOM} Z`}
+                        fill={PRIMARY}
+                        opacity="0.08"
                     />
 
-                    {/* 오늘 그래프 (파란색 실선) */}
                     <path
-                        d={todayPath}
+                        d={toPath(series[1].points)}
                         fill="none"
-                        stroke="#4facfe"
+                        stroke={SECONDARY}
+                        strokeWidth="4"
+                        strokeDasharray="8 8"
+                        opacity="0.7"
+                    />
+                    <path
+                        d={toPath(series[0].points)}
+                        fill="none"
+                        stroke={PRIMARY}
                         strokeWidth="6"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        filter="url(#glow)"
-                        style={{ opacity: activeIndex !== null ? 0.6 : 1, transition: 'opacity 0.2s' }}
                     />
 
-                    {/* 활성화된 상태면 오늘 라인 하이라이트 */}
-                    {activeIndex !== null && (
-                        <circle cx={getX(activeIndex)} cy={getY(limitedToday[activeIndex].temp)} r="6" fill="#4facfe" stroke="white" strokeWidth="2" />
+                    {markerIndex != null && markerIndex >= 0 && markerIndex < count && hoverIndex === null && (
+                        <line
+                            x1={getX(markerIndex)}
+                            x2={getX(markerIndex)}
+                            y1={PAD_TOP}
+                            y2={HEIGHT - PAD_BOTTOM}
+                            stroke="white"
+                            strokeWidth="2"
+                            strokeDasharray="4 4"
+                            opacity="0.5"
+                        />
                     )}
 
-                    {/* 현재 시간 마커 (호버 중이 아닐 때만 표시하거나, 항상 표시하되 흐리게) */}
-                    {activeIndex === null && (
-                        <>
-                            <line
-                                x1={currentX} y1={padding}
-                                x2={currentX} y2={height - padding}
-                                stroke="white"
-                                strokeWidth="2"
-                                strokeDasharray="4 4"
-                                opacity="0.8"
-                            />
-                            <circle cx={currentX} cy={getY(limitedToday[currentIndex].temp)} r="8" fill="white" stroke="#4facfe" strokeWidth="3" />
-                        </>
-                    )}
-
-                    {/* 드래그 인터랙션: 가이드 라인 및 툴팁 */}
-                    {activeIndex !== null && (
-                        <g>
-                            {/* 수직 가이드 라인 */}
-                            <line
-                                x1={getX(activeIndex)} y1={padding}
-                                x2={getX(activeIndex)} y2={height - padding}
-                                stroke="white"
-                                strokeWidth="2"
-                                opacity="0.8"
-                            />
-
-                            {/* 툴팁 박스 */}
-                            <foreignObject
-                                x={Math.min(getX(activeIndex) + 15, width - 240)}
-                                y={padding}
-                                width="220"
-                                height="160"
-                                style={{ overflow: 'visible' }}
-                            >
-                                <div className="graph-tooltip">
-                                    <div className="tooltip-time">{limitedToday[activeIndex].displayTime || '00:00'}</div>
-                                    <div className="tooltip-row">오늘: <span className="val blue">{limitedToday[activeIndex].temp}°</span></div>
-                                    <div className="tooltip-row">어제: <span className="val gray">{limitedYesterday[activeIndex].temp}°</span></div>
-                                </div>
-                            </foreignObject>
-                        </g>
-                    )}
-
-                    {/* 필터 정의 (Glow 효과) */}
-                    <defs>
-                        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                            <feGaussianBlur stdDeviation="4" result="blur" />
-                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                        </filter>
-                    </defs>
+                    <line
+                        x1={getX(readIndex)}
+                        x2={getX(readIndex)}
+                        y1={PAD_TOP}
+                        y2={HEIGHT - PAD_BOTTOM}
+                        stroke="white"
+                        strokeWidth="2"
+                        opacity="0.6"
+                    />
+                    <circle
+                        cx={getX(readIndex)}
+                        cy={getY(secondaryValue)}
+                        r="7"
+                        fill="#0f172a"
+                        stroke={SECONDARY}
+                        strokeWidth="3"
+                    />
+                    <circle cx={getX(readIndex)} cy={getY(primaryValue)} r="9" fill={PRIMARY} />
                 </svg>
+            </div>
+
+            <div className="legend">
+                <span className="legend-item">
+                    <span className="dot blue"></span>
+                    {series[0].label}
+                </span>
+                <span className="legend-item">
+                    <span className="dot gray"></span>
+                    {series[1].label}
+                </span>
             </div>
         </div>
     );
