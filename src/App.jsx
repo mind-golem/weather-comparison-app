@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, MapPin, RefreshCcw, ThermometerSnowflake } from
 import './App.css';
 import CurrentWeather from './components/CurrentWeather';
 import ForecastVerification from './components/ForecastVerification';
+import HalfHourStrip from './components/HalfHourStrip';
 import LocationModal from './components/LocationModal';
 import SmartTimeline from './components/SmartTimeline';
 import WeatherGraph from './components/WeatherGraph';
@@ -186,6 +187,10 @@ function App() {
                                         today={weatherData?.todayByHalfHour}
                                         currentHourIndex={currentHourIndex}
                                         tomorrow={weatherData?.dailyForecast?.[1]}
+                                    />
+                                    <HalfHourStrip
+                                        points={weatherData?.todayByHalfHour}
+                                        currentIndex={currentHourIndex}
                                     />
                                     <ForecastVerification
                                         snapshot={verificationSnapshot}
