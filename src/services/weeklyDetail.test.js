@@ -89,6 +89,13 @@ describe('buildRangeAxis', () => {
         expect(buildRangeAxis(SUMMER).bars).toHaveLength(7);
     });
 
+    it('places a bar at its minimum on the shared axis', () => {
+        // domain 14..26, span 12
+        const axis = buildRangeAxis([day(20, 20), day(15, 25)]);
+        expect(axis.bars[1].left).toBeCloseTo(8.333, 3);   // (15-14)/12*100
+        expect(axis.bars[1].width).toBeCloseTo(83.333, 3); // 10/12*100
+    });
+
     it('still shows a visible bar when a day has no swing at all', () => {
         const axis = buildRangeAxis([day(20, 20), day(15, 25)]);
         expect(axis.bars[0].width).toBeGreaterThan(0);
@@ -110,22 +117,22 @@ describe('buildRangeAxis', () => {
 
     it('normalizes a single inverted day (swaps min and max)', () => {
         const axis = buildRangeAxis([day(30, 20)]);
-        // Should treat as 20-30 range, same as day(20, 30)
+        // day(20, 30)과 동일하게 20-30 범위로 취급되어야 한다
         expect(allInside(axis)).toBe(true);
         expect(axis.bars[0].width).toBeGreaterThan(0);
         expect(Number.isFinite(axis.bars[0].left)).toBe(true);
     });
 
     it('normalizes an inverted day mixed with normal days', () => {
-        // Day 0: normal (20-25)
-        // Day 1: inverted (25-20) - should be treated as (20-25)
-        // Day 2: normal (15-30)
+        // Day 0: 정상 (20-25)
+        // Day 1: 역전 (25-20) - 정규화 후 (20-25)로 취급되어야 한다
+        // Day 2: 정상 (15-30)
         const axis = buildRangeAxis([day(20, 25), day(25, 20), day(15, 30)]);
         expect(axis.bars).toHaveLength(3);
         expect(allInside(axis)).toBe(true);
-        // Days 0 and 1 should have identical widths after normalization
+        // 정규화 후 Day 0과 Day 1의 폭은 같아야 한다
         expect(axis.bars[0].width).toEqual(axis.bars[1].width);
-        // Day 2 should be widest (15° swing)
+        // Day 2가 가장 넓어야 한다 (일교차 15°)
         const widest = axis.bars.reduce((a, b) => (b.width > a.width ? b : a));
         expect(widest).toEqual(axis.bars[2]);
     });

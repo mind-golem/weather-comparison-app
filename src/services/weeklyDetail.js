@@ -45,7 +45,7 @@ export const buildRangeAxis = (days) => {
         const min = Number(tempMin);
         const max = Number(tempMax);
         if (!Number.isFinite(min) || !Number.isFinite(max)) return NaN;
-        // Normalize: ensure min <= max (swap if inverted)
+        // 정규화: min <= max가 되도록 보장한다 (역전된 경우 서로 바꾼다)
         return Math.min(min, max);
     });
 
@@ -56,7 +56,7 @@ export const buildRangeAxis = (days) => {
         const min = Number(tempMin);
         const max = Number(tempMax);
         if (!Number.isFinite(min) || !Number.isFinite(max)) return NaN;
-        // Normalize: ensure min <= max (swap if inverted)
+        // 정규화: min <= max가 되도록 보장한다 (역전된 경우 서로 바꾼다)
         return Math.max(min, max);
     });
 
@@ -69,6 +69,8 @@ export const buildRangeAxis = (days) => {
 
     const bars = days.map((_, i) => {
         const width = Math.max(MIN_BAR_WIDTH, ((maxs[i] - mins[i]) / span) * 100);
+        // 최소 폭 클램프가 적용되면 100 - width로 인해 left도 함께 밀릴 수 있다
+        // (2%p 미만이지만, 일교차가 0인 날의 left를 그대로 최저기온 위치로 쓰면 미세하게 어긋난다)
         const left = Math.min(((mins[i] - domainMin) / span) * 100, 100 - width);
         return { left, width };
     });

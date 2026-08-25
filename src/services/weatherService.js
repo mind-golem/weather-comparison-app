@@ -241,7 +241,7 @@ const DAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
  * 앞으로 7일(오늘 포함) 일별 예보. 실패 시 null — 호출측은 메인 날씨와 독립적으로 처리한다.
  * @param {number} lat
  * @param {number} lon
- * @returns {Promise<Array<{dateKey:string, dayLabel:string, icon:string, condition:string, tempMax:number, tempMin:number, prob:number}> | null>}
+ * @returns {Promise<Array<{dateKey:string, dayLabel:string, icon:string, condition:string, tempMax:number, tempMin:number, prob:number, hourlyTemps: number[]|null, precipBuckets: Array<{label:string, prob:number}>|null}> | null>}
  */
 export const fetchDailyForecast = async (lat, lon) => {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,precipitation_probability&timezone=Asia%2FSeoul&forecast_days=7`;
@@ -280,7 +280,10 @@ export const fetchDailyForecast = async (lat, lon) => {
                 tempMin: Math.round(temperature_2m_min[i]),
                 prob: Number(precipitation_probability_max?.[i] ?? 0),
                 hourlyTemps: hasHourly
-                    ? hourly.temperature_2m.slice(start, start + 24).map((t) => Math.round(Number(t) * 10) / 10)
+                    ? hourly.temperature_2m.slice(start, start + 24).map((t) => {
+                          const value = Number(t);
+                          return t == null || !Number.isFinite(value) ? null : Math.round(value * 10) / 10;
+                      })
                     : null,
                 precipBuckets: hasHourly
                     ? buildPrecipBuckets(hourly.precipitation_probability.slice(start, start + 24))

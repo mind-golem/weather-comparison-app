@@ -218,6 +218,18 @@ describe('fetchDailyForecast', () => {
         expect(result[0].hourlyTemps[0]).toBe(21.5);
     });
 
+    it('marks a missing hour as null rather than zero degrees', async () => {
+        const hourly = makeHourly();
+        hourly.temperature_2m[5] = null;
+        mockFetch({ daily: makeDaily(), hourly });
+        const result = await fetchDailyForecast(37.57, 126.98);
+
+        expect(result[0].hourlyTemps[5]).toBeNull();
+        // 이웃한 시간은 영향을 받지 않는다
+        expect(result[0].hourlyTemps[4]).toBe(4);
+        expect(result[0].hourlyTemps[6]).toBe(6);
+    });
+
     it('attaches six-hour precipitation buckets to each day', async () => {
         mockFetch({ daily: makeDaily(), hourly: makeHourly() });
         const result = await fetchDailyForecast(37.57, 126.98);
@@ -253,6 +265,17 @@ describe('fetchDailyForecast', () => {
     it('returns null hourly fields when the hourly block is too short', async () => {
         const hourly = makeHourly();
         hourly.temperature_2m = hourly.temperature_2m.slice(0, 100);
+        mockFetch({ daily: makeDaily(), hourly });
+        const result = await fetchDailyForecast(37.57, 126.98);
+
+        expect(result[0].hourlyTemps).toBeNull();
+        expect(result[0].precipBuckets).toBeNull();
+        expect(result[0].tempMax).toBe(33);
+    });
+
+    it('returns null hourly fields when only the probability array is short', async () => {
+        const hourly = makeHourly();
+        hourly.precipitation_probability = hourly.precipitation_probability.slice(0, 100);
         mockFetch({ daily: makeDaily(), hourly });
         const result = await fetchDailyForecast(37.57, 126.98);
 
