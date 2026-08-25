@@ -1,83 +1,105 @@
-import React from 'react';
-import { ArrowUp, ArrowDown, Clock } from 'lucide-react';
+import { ArrowDown, ArrowUp, Clock, CloudRain, CloudSnow, Droplets, Sunrise } from 'lucide-react';
+import { buildDayOutlook } from '../services/dayOutlook';
+import { resolveWeatherIcon } from './weatherIcons';
 
-const SmartTimeline = ({ today, currentHourIndex }) => {
-    // 1. 극단적인 안전장치: 데이터가 없으면 무조건 빈 값 반환
-    if (!today || !Array.isArray(today) || today.length === 0) return null;
-
-    try {
-        // 미래 데이터 추출
-        // 인덱스 안전 범위 보장
-        const safeIndex = Math.max(0, Math.min(currentHourIndex, today.length - 1));
-        const futureData = today.slice(safeIndex + 1);
-
-        if (futureData.length === 0) return null;
-
-        // 2. 간단한 로직: 최고/최저 기온 찾기
-        // 복잡한 map/filter 체인 제거, 단순 for문 사용 권장하지만 여기선 Math.max 사용
-        const temps = futureData.map(d => d.temp);
-        const maxTemp = Math.max(...temps);
-        const minTemp = Math.min(...temps);
-
-        const maxItem = futureData.find(d => d.temp === maxTemp);
-        const minItem = futureData.find(d => d.temp === minTemp);
-
-        // 표시할 데이터 준비
-        const items = [];
-
-        if (maxItem) {
-            items.push({
-                label: '오늘 최고',
-                temp: maxTemp,
-                time: maxItem.displayTime, // displayTime이 "HH:MM" 형식이라 가정
-                icon: <ArrowUp size={20} color="#ff8a80" />,
-                bg: 'rgba(255, 138, 128, 0.1)'
-            });
-        }
-
-        // 최저 기온 (최고랑 다를 때만, 혹은 2도 이상 차이날 때만 등 조건 최소화)
-        if (minItem && minTemp < maxTemp - 1) {
-            items.push({
-                label: '오늘 최저',
-                temp: minTemp,
-                time: minItem.displayTime,
-                icon: <ArrowDown size={20} color="#81c784" />,
-                bg: 'rgba(129, 199, 132, 0.1)'
-            });
-        }
-
-        if (items.length === 0) return null;
-
-        return (
-            <div className="timeline-wrap">
-                <h3 className="timeline-title">
-                    <Clock size={16} /> 남은 하루 예보
-                </h3>
-
-                <div className="timeline-grid">
-                    {items.map((item, idx) => (
-                        <div key={idx} className="timeline-card">
-                            <div className="timeline-meta">
-                                <span className="timeline-time">{item.time}</span>
-                                <span className="timeline-label">{item.label}</span>
-                            </div>
-                            <div className="timeline-temp-wrap">
-                                <span className="timeline-temp">{item.temp}°</span>
-                                <div className="timeline-icon" style={{ background: item.bg }}>
-                                    {item.icon}
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+const Card = ({ time, label, value, icon, bg, compact = false }) => (
+    <div className="timeline-card">
+        <div className="timeline-meta">
+            <span className="timeline-time">{time}</span>
+            <span className="timeline-label">{label}</span>
+        </div>
+        <div className="timeline-temp-wrap">
+            <span className={compact ? 'timeline-temp compact' : 'timeline-temp'}>{value}</span>
+            <div className="timeline-icon" style={{ background: bg }}>
+                {icon}
             </div>
-        );
+        </div>
+    </div>
+);
 
-    } catch (e) {
-        // 어떤 에러가 나더라도 앱 전체가 죽지 않도록 null 반환
-        console.error("SimpleTimeline Render Error", e);
-        return null;
+const renderCards = (outlook) => {
+    if (outlook.kind === 'precipitation') {
+        const isSnow = outlook.precipType === 'snow';
+        const word = isSnow ? '눈' : '비';
+        const PrecipIcon = isSnow ? CloudSnow : CloudRain;
+        // 10mm 이상은 소수점을 버린다 — "128.4mm"는 카드 폭을 넘겨 줄바꿈이 난다
+        const amount = outlook.totalPrecip >= 10 ? Math.round(outlook.totalPrecip) : outlook.totalPrecip;
+        return [
+            <Card
+                key="start"
+                time={outlook.startTime}
+                label={`${word} 시작`}
+                value={`${outlook.maxProb}%`}
+                icon={<PrecipIcon size={20} color="#4facfe" />}
+                bg="rgba(79, 172, 254, 0.12)"
+            />,
+            <Card
+                key="amount"
+                time="예상"
+                label="강수량"
+                value={`${amount}mm`}
+                icon={<Droplets size={20} color="#4facfe" />}
+                bg="rgba(79, 172, 254, 0.12)"
+                compact
+            />
+        ];
     }
+
+    if (outlook.kind === 'temperature') {
+        return outlook.items.map((item) => (
+            <Card
+                key={item.label}
+                time={item.time}
+                label={item.label}
+                value={`${item.temp}°`}
+                icon={
+                    item.direction === 'up' ? (
+                        <ArrowUp size={20} color="#ff8a80" />
+                    ) : (
+                        <ArrowDown size={20} color="#81c784" />
+                    )
+                }
+                bg={item.direction === 'up' ? 'rgba(255, 138, 128, 0.1)' : 'rgba(129, 199, 132, 0.1)'}
+            />
+        ));
+    }
+
+    // 카드 하나에 큰 숫자는 하나만 들어간다 — 좁은 2열 카드에서 "24° → 30°"는 줄바꿈이 난다.
+    // 최저는 작은 윗줄에 두고 최고를 큰 숫자로 세운다. "내일"은 섹션 제목이 이미 말한다.
+    const TomorrowIcon = resolveWeatherIcon(outlook.icon);
+    return [
+        <Card
+            key="temps"
+            time={`최저 ${outlook.tempMin}°`}
+            label="최고"
+            value={`${outlook.tempMax}°`}
+            icon={<TomorrowIcon size={20} color="#cbd5e1" />}
+            bg="rgba(203, 213, 225, 0.12)"
+        />,
+        <Card
+            key="prob"
+            time="강수확률"
+            label={outlook.condition}
+            value={`${outlook.prob}%`}
+            icon={<Droplets size={20} color="#4facfe" />}
+            bg="rgba(79, 172, 254, 0.12)"
+        />
+    ];
+};
+
+const SmartTimeline = ({ today, currentHourIndex, tomorrow }) => {
+    const outlook = buildDayOutlook({ points: today, currentIndex: currentHourIndex, tomorrow });
+    if (!outlook) return null;
+
+    return (
+        <div className="timeline-wrap">
+            <h3 className="timeline-title">
+                {outlook.kind === 'tomorrow' ? <Sunrise size={16} /> : <Clock size={16} />} {outlook.title}
+            </h3>
+
+            <div className="timeline-grid">{renderCards(outlook)}</div>
+        </div>
+    );
 };
 
 export default SmartTimeline;

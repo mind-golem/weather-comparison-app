@@ -171,7 +171,11 @@ function App() {
                             </div>
                             {activeTab === 'today' ? (
                                 <div role="tabpanel" id="tabpanel-today" aria-labelledby="tab-today">
-                                    <SmartTimeline today={weatherData?.todayByHalfHour} currentHourIndex={currentHourIndex} />
+                                    <SmartTimeline
+                                        today={weatherData?.todayByHalfHour}
+                                        currentHourIndex={currentHourIndex}
+                                        tomorrow={weatherData?.dailyForecast?.[1]}
+                                    />
                                     <ForecastVerification
                                         snapshot={verificationSnapshot}
                                         actualYesterday={weatherData?.yesterdayByHalfHour}
