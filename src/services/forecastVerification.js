@@ -36,9 +36,13 @@ export const computeVerification = ({ snapshotPoints, actualPoints }) => {
     const tempMae = round1(absTempSum / len);
     const isTempGood = tempMae <= TEMP_MAE_GOOD_THRESHOLD;
 
-    // 예보와 실제를 같은 단위·같은 임계값으로 비교한다
-    const hasRainForecast = forecastPrecip >= RAIN_TOTAL_MM_THRESHOLD;
-    const hasRealRain = totalPrecip >= RAIN_TOTAL_MM_THRESHOLD;
+    const forecastPrecipRounded = round1(forecastPrecip);
+    const totalPrecipRounded = round1(totalPrecip);
+
+    // 카드에 표시되는 값과 판정 기준을 일치시킨다 —
+    // 반올림 전 값으로 판정하면 "0.5mm"라고 쓰고도 비가 안 왔다고 말하게 된다.
+    const hasRainForecast = forecastPrecipRounded >= RAIN_TOTAL_MM_THRESHOLD;
+    const hasRealRain = totalPrecipRounded >= RAIN_TOTAL_MM_THRESHOLD;
 
     /** @type {'accurate'|'missed'|'false_alarm'} */
     let rainStatus = 'accurate';
@@ -55,8 +59,8 @@ export const computeVerification = ({ snapshotPoints, actualPoints }) => {
 
     return {
         tempMae,
-        forecastPrecip: round1(forecastPrecip),
-        totalPrecip: round1(totalPrecip),
+        forecastPrecip: forecastPrecipRounded,
+        totalPrecip: totalPrecipRounded,
         isTempGood,
         rainStatus,
         rainLabel,

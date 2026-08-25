@@ -55,6 +55,17 @@ describe('computeVerification', () => {
         expect(res.rainStatus).toBe('accurate');
     });
 
+    it('rounds before thresholding so the displayed total and verdict agree', () => {
+        // 원시 합계 0.46mm는 0.5mm 미만이지만 반올림하면 0.5mm로 표시된다.
+        // 판정도 반올림된 값 기준이어야 카드에 "0.5mm"라고 쓰고도 "비가 안 왔다"고 말하는 모순이 생기지 않는다.
+        const res = computeVerification({
+            snapshotPoints: [{ temp: 10, prob: 0, precip: 0 }],
+            actualPoints: [{ temp: 10, prob: 0, precip: 0.46 }]
+        });
+        expect(res.totalPrecip).toBe(0.5);
+        expect(res.rainStatus).toBe('missed');
+    });
+
     it('returns null for empty input', () => {
         expect(computeVerification({ snapshotPoints: [], actualPoints: [] })).toBeNull();
         expect(computeVerification({ snapshotPoints: null, actualPoints: [] })).toBeNull();
