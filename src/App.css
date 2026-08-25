@@ -886,17 +886,26 @@ body {
     padding: 0;
 }
 
-.weekly-row {
-    display: grid;
-    grid-template-columns: 48px 28px 1fr auto;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 4px;
+.weekly-item {
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.weekly-row:last-child {
+.weekly-item:last-child {
     border-bottom: none;
+}
+
+.weekly-row {
+    display: grid;
+    grid-template-columns: 44px auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 4px;
+}
+
+.weekly-sky {
+    display: flex;
+    align-items: center;
+    gap: 5px;
 }
 
 .weekly-day {
@@ -925,6 +934,30 @@ body {
     padding: 16px;
     text-align: center;
     opacity: 0.8;
+}
+
+.weekly-range {
+    position: relative;
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.weekly-range-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #64b5f6, #ff8a80);
+}
+
+.weekly-axis-note {
+    margin: 12px 0 0;
+    font-size: 11px;
+    opacity: 0.55;
+    text-align: center;
 }
 
 /* 단위가 붙는 값(12.5mm 등)은 1.5rem으로는 좁은 2열 카드를 넘친다 */
