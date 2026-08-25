@@ -38,8 +38,28 @@ const MIN_BAR_WIDTH = 2;
 export const buildRangeAxis = (days) => {
     if (!Array.isArray(days) || days.length === 0) return null;
 
-    const mins = days.map((d) => d?.tempMin != null ? Number(d.tempMin) : NaN);
-    const maxs = days.map((d) => d?.tempMax != null ? Number(d.tempMax) : NaN);
+    const mins = days.map((d) => {
+        const tempMin = d?.tempMin;
+        const tempMax = d?.tempMax;
+        if (tempMin == null || tempMax == null) return NaN;
+        const min = Number(tempMin);
+        const max = Number(tempMax);
+        if (!Number.isFinite(min) || !Number.isFinite(max)) return NaN;
+        // Normalize: ensure min <= max (swap if inverted)
+        return Math.min(min, max);
+    });
+
+    const maxs = days.map((d) => {
+        const tempMin = d?.tempMin;
+        const tempMax = d?.tempMax;
+        if (tempMin == null || tempMax == null) return NaN;
+        const min = Number(tempMin);
+        const max = Number(tempMax);
+        if (!Number.isFinite(min) || !Number.isFinite(max)) return NaN;
+        // Normalize: ensure min <= max (swap if inverted)
+        return Math.max(min, max);
+    });
+
     if (![...mins, ...maxs].every(Number.isFinite)) return null;
 
     // 양쪽 1°씩 여유를 둔다. 이 여유 때문에 span은 언제나 2 이상이라 0으로 나눌 일이 없다.
