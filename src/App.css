@@ -26,6 +26,10 @@ body {
     max-width: 28rem;
     margin: 0 auto;
     padding: 1rem;
+    /* 시스템 바(상태바·제스처바) 아래로 내용이 깔리지 않도록 인셋만큼 더 띄운다.
+       값은 Capacitor SystemBars가 주입하고, 웹 브라우저에서는 env()로 떨어진다. */
+    padding-top: calc(1rem + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+    padding-bottom: calc(1rem + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
     min-height: 100vh;
     display: flex;
     flex-direction: column;
