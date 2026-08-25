@@ -55,7 +55,7 @@
   `{ series: [{key: string, label: string, points: number[]}, {…}], timeLabels: string[] } | null`.
   `series`는 항상 길이 2이고 두 `points`의 길이가 같다. `timeLabels`도 같은 길이다. Task 3의 `WeeklyForecast`가 이것을 `WeatherGraph`에 넘긴다.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `src/services/weeklyDetail.test.js` 파일 끝에 추가한다 (맨 위 import에 `buildComparisonSeries`를 더한다):
 
@@ -162,12 +162,12 @@ describe('buildComparisonSeries', () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run src/services/weeklyDetail.test.js`
 Expected: FAIL — `buildComparisonSeries`가 export되지 않아 `is not a function` 에러가 난다.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `src/services/weeklyDetail.js` 파일 끝에 추가한다:
 
@@ -217,13 +217,13 @@ export const buildComparisonSeries = ({ days, index, todayByHalfHour, yesterdayB
 };
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npx vitest run src/services/weeklyDetail.test.js` → 전체 PASS.
 Run: `npm run test:run` → 전체 PASS (87 + 6 = **93개**).
 Run: `npm run lint` → 에러 2건 (아직 기준선 — Task 2에서 없앤다).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/services/weeklyDetail.js src/services/weeklyDetail.test.js
@@ -254,7 +254,7 @@ git commit -m "feat: choose which two temperature series a weekly row compares"
   ```
   Task 3의 `WeeklyForecast`가 같은 인터페이스로 호출한다.
 
-- [ ] **Step 1: Replace the component**
+- [x] **Step 1: Replace the component**
 
 `src/components/WeatherGraph.jsx` 전체를 아래로 교체한다. **훅 두 개가 early return보다 위에 있다는 점에 주의한다** — 그것이 이 파일에 남아 있던 린트 에러 2건의 원인이다.
 
@@ -463,7 +463,7 @@ const WeatherGraph = ({ series, timeLabels, markerIndex = null, title }) => {
 export default WeatherGraph;
 ```
 
-- [ ] **Step 2: Update the today-tab call site**
+- [x] **Step 2: Update the today-tab call site**
 
 `src/App.jsx`의 137-141행을 교체한다. 그래프는 브리핑 카드 안 현재 위치를 유지한다 — 감싸는 `{showGraph && (...)}` 와 `<div id="weather-graph-content">` 는 그대로 둔다.
 
@@ -507,7 +507,7 @@ import { buildComparisonSeries } from './services/weeklyDetail';
 
 `days`에 `[{}]`를 넘기는 이유: 오늘 탭 그래프는 `days`를 쓰지 않지만(`index === 0` 분기는 반나절 배열만 본다) 함수가 `days[index]`의 존재를 확인하므로 빈 객체 하나로 충분하다. `dailyForecast`가 있으면 그대로 쓴다.
 
-- [ ] **Step 3: Add the readout styles**
+- [x] **Step 3: Add the readout styles**
 
 `src/App.css`의 `.graph-title` 규칙(575행 근처) 뒤에 추가한다:
 
@@ -549,13 +549,13 @@ import { buildComparisonSeries } from './services/weeklyDetail';
 }
 ```
 
-- [ ] **Step 4: Run the gates**
+- [x] **Step 4: Run the gates**
 
 Run: `npm run test:run` → **93개 통과**.
 Run: `npm run lint` → **에러 0건.** 이 태스크의 목표 중 하나다. 2건이 남아 있으면 훅을 early return 뒤에 두었다는 뜻이다.
 Run: `npm run build` → 성공.
 
-- [ ] **Step 5: Measure the graph in a real browser**
+- [x] **Step 5: Measure the graph in a real browser**
 
 `npm run dev` 후 `http://localhost:5173/` 에서 "오늘" 탭의 브리핑 카드("오늘의 날씨 톡!")를 눌러 그래프를 펼치고, 콘솔에서 실행한다:
 
@@ -597,7 +597,7 @@ Expected: 격자 라벨 2개 이상(모두 `°`로 끝남), 시각 라벨 5개, 
 
 확인이 끝나면 dev 서버를 종료한다. 콘솔 출력을 리포트에 붙인다.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/components/WeatherGraph.jsx src/App.jsx src/App.css
@@ -618,7 +618,7 @@ git commit -m "feat: generalize the graph to two series and give it a fixed read
 - Consumes: Task 1의 `buildComparisonSeries`, Task 2의 `<WeatherGraph series timeLabels markerIndex title />`.
 - Produces: 없음 (최종 소비자).
 
-- [ ] **Step 1: Pass the half-hour arrays from App**
+- [x] **Step 1: Pass the half-hour arrays from App**
 
 `src/App.jsx:186`의 한 줄을 교체한다:
 
@@ -638,7 +638,7 @@ git commit -m "feat: generalize the graph to two series and give it a fixed read
                                     />
 ```
 
-- [ ] **Step 2: Render the graph inside the expanded row**
+- [x] **Step 2: Render the graph inside the expanded row**
 
 `src/components/WeeklyForecast.jsx`에서 세 곳을 고친다.
 
@@ -709,13 +709,13 @@ const WeeklyForecast = ({ days, todayByHalfHour, yesterdayByHalfHour }) => {
 
 그래프는 펼쳐졌을 때만 만들어진다 — 닫힌 행에서는 `buildComparisonSeries`조차 호출되지 않는다.
 
-- [ ] **Step 3: Run the gates**
+- [x] **Step 3: Run the gates**
 
 Run: `npm run test:run` → 93개 통과.
 Run: `npm run lint` → **에러 0건**.
 Run: `npm run build` → 성공.
 
-- [ ] **Step 4: Drive the weekly graph in a real browser**
+- [x] **Step 4: Drive the weekly graph in a real browser**
 
 `npm run dev` 후 "주간" 탭에서 콘솔에 실행한다:
 
@@ -750,7 +750,7 @@ Expected: 오늘 행은 범례가 `["오늘","어제"]` 에 포인트 48개, 다
 
 확인 후 dev 서버를 종료한다.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/components/WeeklyForecast.jsx src/App.jsx
@@ -772,7 +772,7 @@ git commit -m "feat: compare today against the day you tapped"
 - Consumes: `weatherData.todayByHalfHour` (48개, 각 원소에 `displayTime`·`temp`·`prob`), `currentHourIndex`.
 - Produces: 없음 (최종 소비자).
 
-- [ ] **Step 1: Create the component**
+- [x] **Step 1: Create the component**
 
 `src/components/HalfHourStrip.jsx` 생성. **훅 두 개가 early return보다 위에 있다.**
 
@@ -832,7 +832,7 @@ const HalfHourStrip = ({ points, currentIndex }) => {
 export default HalfHourStrip;
 ```
 
-- [ ] **Step 2: Place it in the today tab**
+- [x] **Step 2: Place it in the today tab**
 
 `src/App.jsx`의 import 목록에 더한다 (알파벳 순서상 `ForecastVerification` 다음):
 
@@ -849,7 +849,7 @@ import HalfHourStrip from './components/HalfHourStrip';
                                     />
 ```
 
-- [ ] **Step 3: Add the styles**
+- [x] **Step 3: Add the styles**
 
 `src/App.css` 파일 끝에 추가한다:
 
@@ -917,13 +917,13 @@ import HalfHourStrip from './components/HalfHourStrip';
 }
 ```
 
-- [ ] **Step 4: Run the gates**
+- [x] **Step 4: Run the gates**
 
 Run: `npm run test:run` → 93개 통과.
 Run: `npm run lint` → **에러 0건**.
 Run: `npm run build` → 성공.
 
-- [ ] **Step 5: Measure the strip in a real browser**
+- [x] **Step 5: Measure the strip in a real browser**
 
 `npm run dev` 후 "오늘" 탭에서 콘솔에 실행한다:
 
@@ -950,7 +950,7 @@ Expected: 칸 48개, 첫 `00:00` 마지막 `23:30`, 현재 시각 칸이 존재�
 
 확인 후 dev 서버를 종료한다.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/components/HalfHourStrip.jsx src/App.jsx src/App.css
@@ -970,13 +970,13 @@ git commit -m "feat: add a half-hour strip for the whole day"
 - Consumes: Task 1-4의 모든 변경.
 - Produces: `android/app/build/outputs/apk/release/app-release.apk` — 서명된 릴리스 APK.
 
-- [ ] **Step 1: Verify the full gate set**
+- [x] **Step 1: Verify the full gate set**
 
 Run: `npm run test:run` → 93개 통과.
 Run: `npm run lint` → **에러 0건**. 이 저장소가 처음으로 린트가 깨끗해지는 지점이다.
 Run: `npm run build` → 성공.
 
-- [ ] **Step 2: Walk the whole app once**
+- [x] **Step 2: Walk the whole app once**
 
 `npm run dev` 후 확인한다:
 
@@ -987,7 +987,7 @@ Run: `npm run build` → 성공.
 
 확인 후 dev 서버를 종료한다.
 
-- [ ] **Step 3: Build and sign**
+- [x] **Step 3: Build and sign**
 
 ```bash
 npm run build
@@ -997,7 +997,7 @@ cd android && ./gradlew assembleRelease --no-daemon
 
 Expected: `BUILD SUCCESSFUL`. 서명은 `android/keystore.properties`(gitignore 대상, 로컬에 존재)에서 읽는다.
 
-- [ ] **Step 4: Verify the APK**
+- [x] **Step 4: Verify the APK**
 
 ```bash
 "$LOCALAPPDATA/Android/Sdk/build-tools/36.1.0/apksigner.bat" verify --print-certs \
@@ -1007,7 +1007,7 @@ grep -c "30분 단위" android/app/src/main/assets/public/assets/index-*.js
 
 Expected: `Signer #1 certificate DN: CN=jh.kang, OU=mindgolem, O=mindgolem, L=bundang, ST=seongnam, C=82`, 그리고 스트립 제목이 번들에 1건 이상.
 
-- [ ] **Step 5: Mark the plan complete and commit**
+- [x] **Step 5: Mark the plan complete and commit**
 
 ```bash
 sed -i 's/^- \[ \] \*\*Step/- [x] **Step/' docs/superpowers/plans/2026-08-26-graph-and-strip.md
