@@ -926,3 +926,8 @@ body {
     text-align: center;
     opacity: 0.8;
 }
+
+/* 단위가 붙는 값(12.5mm 등)은 1.5rem으로는 좁은 2열 카드를 넘친다 */
+.timeline-temp.compact {
+    font-size: 1.2rem;
+}

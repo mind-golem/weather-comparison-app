@@ -49,13 +49,13 @@ export const buildDayOutlook = ({ points, currentIndex, tomorrow }) => {
                 title: '남은 하루 예보',
                 items: [
                     {
-                        label: '남은 시간 최고',
+                        label: '최고',
                         time: remaining[temps.indexOf(maxTemp)].displayTime,
                         temp: maxTemp,
                         direction: 'up'
                     },
                     {
-                        label: '남은 시간 최저',
+                        label: '최저',
                         time: remaining[temps.indexOf(minTemp)].displayTime,
                         temp: minTemp,
                         direction: 'down'

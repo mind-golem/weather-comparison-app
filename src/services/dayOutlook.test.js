@@ -76,8 +76,8 @@ describe('buildDayOutlook', () => {
         expect(out.kind).toBe('temperature');
         expect(out.title).toBe('남은 하루 예보');
         expect(out.items).toEqual([
-            { label: '남은 시간 최고', time: '14:00', temp: 30, direction: 'up' },
-            { label: '남은 시간 최저', time: '20:00', temp: 25, direction: 'down' }
+            { label: '최고', time: '14:00', temp: 30, direction: 'up' },
+            { label: '최저', time: '20:00', temp: 25, direction: 'down' }
         ]);
     });
 
