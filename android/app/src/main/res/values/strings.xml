@@ -4,4 +4,7 @@
     <string name="title_activity_main">korea-weather-app</string>
     <string name="package_name">com.korea.weather</string>
     <string name="custom_url_scheme">com.korea.weather</string>
+    <string name="widget_label">오늘어때</string>
+    <string name="widget_description">지금 날씨와 어제 대비를 한 줄로</string>
+    <string name="widget_empty">오늘어때 · 앱을 한 번 열어주세요</string>
 </resources>
