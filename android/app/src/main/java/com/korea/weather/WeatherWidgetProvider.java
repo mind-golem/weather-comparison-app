@@ -51,6 +51,12 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         try {
             JSONObject summary = new JSONObject(raw);
 
+            if (!summary.has("temp") || !summary.has("icon")
+                || !summary.has("condition") || !summary.has("place")) {
+                // 필수 필드 누락 — 빈 상태로 떨어진다 (규칙: 값 없음 / 파싱 실패 / 필드 누락 모두 동일 처리).
+                return showEmpty(views);
+            }
+
             long updatedAt = summary.optLong("updatedAt", 0L);
             long age = System.currentTimeMillis() - updatedAt;
             boolean stale = updatedAt <= 0L || age > STALE_AFTER_MS;
