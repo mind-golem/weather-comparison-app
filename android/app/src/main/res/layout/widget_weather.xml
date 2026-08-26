@@ -67,7 +67,7 @@
                 android:ellipsize="end"
                 android:textColor="@color/widget_text"
                 android:textSize="12sp"
-                android:text="어제보다 1° 낮음   ↑30 ↓24   ☔ 40%" />
+                android:text="↑30 (어제 31)  ↓24 (어제 21)   ☔ 40%" />
         </LinearLayout>
     </LinearLayout>
 

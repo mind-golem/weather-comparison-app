@@ -107,7 +107,24 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
     private static String detailLine(JSONObject summary) {
         StringBuilder detail = new StringBuilder();
 
-        if (!summary.isNull("delta")) {
+        boolean hasToday = !summary.isNull("tempMax") && !summary.isNull("tempMin");
+        boolean hasYesterday = !summary.isNull("yesterdayMax") && !summary.isNull("yesterdayMin");
+
+        if (hasToday) {
+            // 어제 범위가 있으면 하루 전체를 비교한다 — 현재 시각 한 점짜리 델타보다 낫다.
+            detail.append("↑").append(summary.optInt("tempMax"));
+            if (hasYesterday) {
+                detail.append(" (어제 ").append(summary.optInt("yesterdayMax")).append(')');
+            }
+            detail.append("  ↓").append(summary.optInt("tempMin"));
+            if (hasYesterday) {
+                detail.append(" (어제 ").append(summary.optInt("yesterdayMin")).append(')');
+            }
+        }
+
+        // 어제 범위를 못 쓰는 때만 현재 시각 델타로 돌아간다. 둘 다 넣으면 한 줄이 잘린다.
+        if (!hasYesterday && !summary.isNull("delta")) {
+            if (detail.length() > 0) detail.append("   ");
             int delta = summary.optInt("delta");
             if (delta > 0) {
                 detail.append("어제보다 ").append(delta).append("° 높음");
@@ -116,12 +133,6 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
             } else {
                 detail.append("어제와 같음");
             }
-        }
-
-        if (!summary.isNull("tempMax") && !summary.isNull("tempMin")) {
-            if (detail.length() > 0) detail.append("   ");
-            detail.append("↑").append(summary.optInt("tempMax"))
-                  .append(" ↓").append(summary.optInt("tempMin"));
         }
 
         if (!summary.isNull("prob")) {
