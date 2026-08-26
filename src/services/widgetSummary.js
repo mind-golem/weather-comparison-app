@@ -11,6 +11,11 @@
 export const buildWidgetSummary = (data, locationName) => {
     if (!data?.current || !Array.isArray(data.todayByHalfHour)) return null;
 
+    // Number(null) === 0, which is a plausible-but-wrong temperature — reject null/undefined explicitly.
+    const rawTemp = data.current.temp;
+    const temp = Number(rawTemp);
+    if (rawTemp === null || rawTemp === undefined || !Number.isFinite(temp)) return null;
+
     const hour = Number(data.currentLocHour);
     const index = Number.isFinite(hour) ? hour * 2 : 0;
     const todayPoint = data.todayByHalfHour[index];
@@ -29,7 +34,7 @@ export const buildWidgetSummary = (data, locationName) => {
 
     return {
         place: String(locationName ?? ''),
-        temp: Number(data.current.temp),
+        temp,
         icon: String(data.current.icon ?? 'Cloud'),
         condition: String(data.current.condition ?? ''),
         delta,

@@ -47,9 +47,9 @@ const writeCache = (envelope) => {
 
 // 위젯은 부가물이다. 저장에 실패해도 날씨 갱신 흐름을 막지 않는다.
 const writeWidgetSummary = async (data, locationName) => {
-    const summary = buildWidgetSummary(data, locationName);
-    if (!summary) return;
     try {
+        const summary = buildWidgetSummary(data, locationName);
+        if (!summary) return;
         await Preferences.set({ key: WIDGET_SUMMARY_KEY, value: JSON.stringify(summary) });
     } catch (error) {
         console.warn('Widget summary write skipped:', error);

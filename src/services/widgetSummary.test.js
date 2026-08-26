@@ -79,4 +79,26 @@ describe('buildWidgetSummary', () => {
     it('tolerates a missing location name', () => {
         expect(buildWidgetSummary(makeData(), undefined).place).toBe('');
     });
+
+    it('returns null when the current temperature is not a usable number', () => {
+        expect(buildWidgetSummary(makeData({ current: { condition: '흐림', icon: 'Cloud' } }), '서울')).toBeNull();
+        expect(buildWidgetSummary(makeData({ current: { temp: null, condition: '흐림', icon: 'Cloud' } }), '서울')).toBeNull();
+    });
+
+    it('keeps all nine keys through JSON serialization', () => {
+        const parsed = JSON.parse(JSON.stringify(buildWidgetSummary(makeData({ dailyForecast: null }), '서울')));
+
+        expect(Object.keys(parsed).sort()).toEqual(
+            ['condition', 'delta', 'icon', 'place', 'prob', 'temp', 'tempMax', 'tempMin', 'updatedAt']
+        );
+        // 값이 null이어도 키가 사라지면 안 된다 — 위젯이 키 존재로 판단한다
+        expect(parsed.tempMax).toBeNull();
+    });
+
+    it('reports a zero delta rather than dropping it', () => {
+        const same = Array.from({ length: 48 }, (_, i) => ({ temp: 20 + i }));
+        const s = buildWidgetSummary(makeData({ todayByHalfHour: same, yesterdayByHalfHour: same }), '서울');
+
+        expect(s.delta).toBe(0);
+    });
 });

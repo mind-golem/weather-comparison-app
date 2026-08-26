@@ -51,8 +51,8 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         try {
             JSONObject summary = new JSONObject(raw);
 
-            if (!summary.has("temp") || !summary.has("icon")
-                || !summary.has("condition") || !summary.has("place")) {
+            if (summary.isNull("temp") || summary.isNull("icon")
+                || summary.isNull("condition") || summary.isNull("place")) {
                 // 필수 필드 누락 — 빈 상태로 떨어진다 (규칙: 값 없음 / 파싱 실패 / 필드 누락 모두 동일 처리).
                 return showEmpty(views);
             }
