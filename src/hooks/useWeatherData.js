@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchDailyForecast, fetchWeatherByCoords, isValidWeatherResponse } from '../services/weatherService';
 import { getDateKeyFromApiTime, makeLocationBucket, pruneSnapshots, writeSnapshotIfAbsent } from '../services/forecastSnapshotStore';
+import { Preferences } from '@capacitor/preferences';
+import { buildWidgetSummary } from '../services/widgetSummary';
 
 const CACHE_KEY = 'WEATHER_CACHE_V2';
 const CACHE_SCHEMA_VERSION = 3;
 const CACHE_TTL_MS = 3 * 60 * 60 * 1000;
+const WIDGET_SUMMARY_KEY = 'widgetSummary';
 
 /**
  * @typedef {Object} CacheEnvelope
@@ -40,6 +43,17 @@ const readCache = () => {
 
 const writeCache = (envelope) => {
     localStorage.setItem(CACHE_KEY, JSON.stringify(envelope));
+};
+
+// 위젯은 부가물이다. 저장에 실패해도 날씨 갱신 흐름을 막지 않는다.
+const writeWidgetSummary = async (data, locationName) => {
+    try {
+        const summary = buildWidgetSummary(data, locationName);
+        if (!summary) return;
+        await Preferences.set({ key: WIDGET_SUMMARY_KEY, value: JSON.stringify(summary) });
+    } catch (error) {
+        console.warn('Widget summary write skipped:', error);
+    }
 };
 
 /**
@@ -122,6 +136,7 @@ export const useWeatherData = () => {
             setLoading(false);
             hasDataRef.current = true;
             writeCache(envelope);
+            writeWidgetSummary(data, nextLocationName);
             return true;
         } catch (error) {
             console.error('Weather Update Failed:', error);

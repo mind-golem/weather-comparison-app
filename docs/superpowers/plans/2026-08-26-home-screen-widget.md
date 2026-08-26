@@ -708,13 +708,13 @@ git commit -m "feat: add a 4x1 home screen widget"
 - Consumes: Task 1-3의 모든 변경.
 - Produces: `android/app/build/outputs/apk/release/app-release.apk` — 서명된 릴리스 APK.
 
-- [ ] **Step 1: Verify the gates**
+- [x] **Step 1: Verify the gates**
 
 Run: `npm run test:run` → 101개 통과.
 Run: `npm run lint` → 에러 0건.
 Run: `npm run build` → 성공.
 
-- [ ] **Step 2: Build and sign**
+- [x] **Step 2: Build and sign**
 
 ```bash
 npm run build
@@ -724,7 +724,7 @@ cd android && ./gradlew assembleRelease --no-daemon
 
 Expected: `BUILD SUCCESSFUL`. 서명은 `android/keystore.properties`(gitignore 대상, 로컬에 존재)에서 읽는다.
 
-- [ ] **Step 3: Verify the APK carries the widget**
+- [x] **Step 3: Verify the APK carries the widget**
 
 ```bash
 "$LOCALAPPDATA/Android/Sdk/build-tools/36.1.0/apksigner.bat" verify --print-certs \
@@ -752,7 +752,7 @@ APK를 설치한 뒤 확인한다. 이 목록이 이 태스크의 산출물이�
 7. (선택) 앱 데이터를 지운 뒤 위젯만 남겼을 때 `오늘어때 · 앱을 한 번 열어주세요`가 뜨는지
 8. (선택) 기기 시계를 6시간 이상 앞으로 돌렸을 때 위젯 글자가 흐려지는지
 
-- [ ] **Step 5: Copy the APK to Google Drive**
+- [x] **Step 5: Copy the APK to Google Drive**
 
 ```bash
 cp android/app/build/outputs/apk/release/app-release.apk \
@@ -761,7 +761,7 @@ cp android/app/build/outputs/apk/release/app-release.apk \
 
 같은 이름의 기존 파일을 덮어쓰므로, 복사 후 크기와 SHA256을 원본과 대조해 확인한다.
 
-- [ ] **Step 6: Mark the plan complete and commit**
+- [x] **Step 6: Mark the plan complete and commit**
 
 ```bash
 sed -i 's/^- \[ \] \*\*Step/- [x] **Step/' docs/superpowers/plans/2026-08-26-home-screen-widget.md
